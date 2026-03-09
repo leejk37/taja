@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>청평초등학교 - 맞춤형 타자 연습 (전송 오류 수정)</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f4f8; margin-top: 50px; }
+        #app-container { background-color: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; width: 750px; min-height: 400px; }
+        h2 { color: #2b6cb0; margin-bottom: 20px; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .input-group { margin: 20px 0; }
+        .input-group input, .input-group select { font-size: 20px; padding: 10px; border: 2px solid #cbd5e0; border-radius: 8px; margin: 5px; }
+        button { font-size: 20px; padding: 12px 30px; background-color: #3182ce; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background-color: #2b6cb0; }
+        #word-container { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; min-height: 60px; align-items: center; }
+        .word-box { font-size: 28px; font-weight: bold; padding: 10px 15px; border-radius: 8px; background-color: #edf2f7; color: #a0aec0; transition: all 0.2s; }
+        .word-box.current { background-color: #ebf8ff; color: #2d3748; border: 2px solid #3182ce; transform: scale(1.1); }
+        .word-box.completed { background-color: #e2e8f0; color: #cbd5e0; text-decoration: line-through; }
+        .correct { color: #38a169; }
+        .incorrect { color: #e53e3e; background-color: #fed7d7; }
+        #user-input { font-size: 32px; width: 60%; padding: 15px; border: 3px solid #cbd5e0; border-radius: 10px; text-align: center; outline: none; }
+        #user-input:focus { border-color: #3182ce; }
+        #stats { margin-top: 30px; font-size: 18px; color: #4a5568; display: flex; justify-content: space-around; background-color: #edf2f7; padding: 15px; border-radius: 10px; }
+        #guide-message { font-size: 20px; font-weight: bold; color: #e53e3e; margin-bottom: 15px; min-height: 30px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3182ce; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 20px auto; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #footer { 
+            margin-top: 20px; 
+            color: #a0aec0; 
+            font-size: 14px; 
+            text-align: center; 
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <div id="screen-login" class="screen active">
+            <h2>🏫 청평초등학교 타자 연습</h2>
+            <p style="color: #718096;">자신의 이름과 연습할 단계를 선택하세요.</p>
+            <div class="input-group">
+                <select id="student-grade" style="width: 100px;">
+                    <option value="1학년">1학년</option>
+                    <option value="2학년">2학년</option>
+                    <option value="3학년">3학년</option>
+                    <option value="4학년" selected>4학년</option>
+                    <option value="5학년">5학년</option>
+                    <option value="6학년">6학년</option>
+                </select>
+                <select id="student-class" style="width: 100px;">
+                    <option value="해반">해반</option>
+                    <option value="달반">달반</option>
+                    </select>
+                <input type="text" id="student-name" placeholder="이름 (홍길동)" autocomplete="off" style="width: 140px;">
+            </div>
+            <div class="input-group">
+                <select id="module-select">
+                    <option value="1단계_기본자리">1단계: 기본자리 연습 (ㅁㄴㅇㄹ ㅓㅏㅣ)</option>
+                    <option value="2단계_왼손윗자리">2단계: 왼손 윗자리 (ㅂㅈㄷㄱ)</option>
+                    <option value="3단계_왼손아랫자리">3단계: 왼손 아랫자리 (ㅋㅌㅊㅍ)</option>
+                    <option value="4단계_가운데자리">4단계: 가운데 자리 (ㅅㅎㅠ ㅛㅗㅜ)</option>
+                    <option value="5단계_오른손윗자리">5단계: 오른손 윗자리 (ㅕㅑㅐㅔ)</option>
+                    <option value="6단계_오른손아랫자리">6단계: 오른손 아랫자리 (ㅡ)</option>
+                    <option value="7단계_숫자자리">7단계: 숫자자리 (1~0)</option>
+                </select>
+            </div>
+            <button onclick="startModule()">연습 시작하기</button>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <h2 id="current-module-title">타자 연습</h2>
+            <div id="guide-message" style="color:#dd6b20;">준비가 되면 엔터키를 누르세요</div>
+            <div id="word-container"></div>
+            <input type="text" id="user-input" placeholder="대기 중..." autocomplete="off" disabled>
+            <div style="margin-top:20px; color:#718096; font-weight:bold;" id="progress-text">진행도: 0 / 0 단어</div>
+            <div id="stats">
+                <div>현재 타수: <span id="wpm">0</span> 타/분</div>
+                <div>정확도: <span id="accuracy">100</span> %</div>
+            </div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h2>🎉 연습 완료!</h2>
+            <p>수고하셨습니다. 기록을 선생님께 제출하면 누적 기록을 볼 수 있습니다.</p>
+            <div id="stats" style="flex-direction: column; gap: 10px; font-size: 22px; margin-bottom: 20px;">
+                <div>이름: <strong id="res-name"></strong></div>
+                <div>소요 시간: <strong id="res-time"></strong></div>
+                <div>평균 타수: <strong id="res-wpm"></strong> 타/분</div>
+                <div>정확도: <strong id="res-acc"></strong> %</div>
+            </div>
+            
+            <button id="submit-btn" onclick="sendDataToTeacher()">기록 제출 및 누적기록 보기</button>
+            <div class="loader" id="loading-spinner"></div>
+            <div id="submit-msg" style="margin-top: 15px; font-weight: bold; color: #38a169;"></div>
+            
+            <div id="cumulative-stats" style="display: none; margin-top: 20px; text-align: left; background-color: #f7fafc; padding: 15px; border-radius: 10px; border: 2px dashed #cbd5e0;">
+                <h3 style="margin-top: 0; color: #2d3748; font-size: 18px; text-align: center;">📊 나의 누적 기록 </h3>
+                <ul id="cumulative-list" style="list-style: none; padding: 0; margin: 0; font-size: 16px; color: #4a5568;">
+                </ul>
+            </div>
+
+            <button onclick="resetGame()" style="margin-top:20px; background-color:#718096;">처음으로 돌아가기</button>
+        </div>
+
+        <div id="footer">
+            ⓒ 2026 청평초등학교 | 제작: 이재광 선생님(leejk37@cpe.es.kr)
+        </div>
+
+    <script>
+        // 선생님의 진짜 구글 앱스 스크립트 주소를 올바른 위치(여기에) 넣었습니다!
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoUW3NFVlukQ4ISp91O9VxrnIZy7K2lLkmFJkYzVYegfmw-PGg2iU4G7eRdkheuDZJ/exec";
+
+        const modules = {
+            "1단계_기본자리": [
+                // 글쇠: ㅁ, ㄴ, ㅇ, ㄹ / ㅓ, ㅏ, ㅣ (키보드 A,S,D,F / J,K,L)
+                "아이", "나이", "이마", "어머니", "미나리", 
+                "머리", "아니", "미리", "아마", "마리",
+                "나라", "아리아", "이리", "미니", "미어",
+                "라마", "마마", "나나", "미미", "리리",
+                "아리", "마리아", "미아", "아나", "아라",
+                "니어", "리마", "아마리", "아아", "머머"
+            ],
+            "2단계_왼손윗자리": [
+                // 추가 글쇠: ㅂ, ㅈ, ㄷ, ㄱ (왼손 윗줄 누적)
+                "가지", "바지", "바다", "다리", "강아지", 
+                "반지", "기린", "방법", "감각", "건강",
+                "김밥", "비빔밥", "지진", "감자", "기자",
+                "직장", "정장", "거미", "거리", "바닥",
+                "장난", "장갑", "장비", "단어", "미덕",
+                "장미", "마감", "비리", "다방", "가방"
+            ],
+            "3단계_왼손아랫자리": [
+                // 추가 글쇠: ㅋ, ㅌ, ㅊ, ㅍ (왼손 아랫줄 누적)
+                "치마", "기차", "커피", "피자", "파티", 
+                "타자", "파리", "치타", "치킨", "판다",
+                "피리", "피망", "타이어", "파마", "기타",
+                "터치", "차다", "타다", "파다", "차이",
+                "파이", "피지", "타인", "차단", "차창",
+                "카라", "타박", "피터", "파탄", "피라미"
+            ],
+            "4단계_가운데자리": [
+                // 추가 글쇠: ㅅ, ㅎ, ㅠ / ㅛ, ㅗ, ㅜ (검지를 뻗어서 치는 가운데 글쇠들 누적)
+                "사자", "호랑이", "학교", "우유", "휴지", 
+                "소나무", "포도", "토마토", "피아노", "모자",
+                "자동차", "동화", "수박", "사과", "거북이",
+                "부모님", "구두", "호수", "목욕", "투표",
+                "요리", "유리", "우산", "휴가", "쇼핑",
+                "우주", "두부", "보석", "가수", "표범"
+            ],
+            "5단계_오른손윗자리": [
+                // 추가 글쇠: ㅕ, ㅑ, ㅐ, ㅔ (오른손 윗줄 누적)
+                "고양이", "야구", "세대", "개구리", "병아리", 
+                "새", "배", "여우", "돼지", "별",
+                "태양", "해바라기", "개미", "매미", "모래",
+                "노래", "여행", "배구", "달력", "양말",
+                "안경", "지우개", "베개", "양파", "편지",
+                "형", "동생", "병원", "가게", "과자"
+            ],
+            "6단계_오른손아랫자리": [
+                // 추가 글쇠: ㅡ (오른손 아랫줄 누적 - 드디어 모든 모음 완성!)
+                "스키", "그림", "음악", "구름", "치즈", 
+                "아이스크림", "스포츠", "스마트폰", "슬리퍼", "스케이트",
+                "가슴", "그릇", "느낌", "드레스", "마스크",
+                "버스", "주스", "크레파스", "튜브", "플라스틱",
+                "포크", "흐름", "으르렁", "얼음", "스웨터",
+                "트럭", "텐트", "프린터", "프로그램", "컴퓨터"
+            ],
+            "7단계_숫자자리": [
+                // 숫자와 문자의 조합 (숫자키 연습)
+                "1학년", "2학년", "3학년", "4학년", "5학년", 
+                "6학년", "100점", "12월", "365일", "24시간",
+                "1000원", "500원", "7월", "8월", "9월",
+                "제1과", "1등", "2등", "3등", "5분",
+                "10분", "30분", "행운의7", "10대", "20대",
+                "100마리", "50일", "8절지", "4계절", "1번"
+            ]
+        };
+
+        let currentStudent = "";
+        let currentModuleName = "";
+        let words = [];
+        let currentIndex = 0;
+        let startTime = null;
+        let isPlaying = false;
+        let totalTypedChars = 0; 
+        let totalErrors = 0; 
+        let timerInterval; 
+        let currentGrade = "";
+        let currentClass = "";
+
+        const inputEl = document.getElementById('user-input');
+        const containerEl = document.getElementById('word-container');
+        const guideEl = document.getElementById('guide-message');
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startModule() {
+const nameInput = document.getElementById('student-name').value.trim();
+            if(!nameInput) { alert("이름을 입력해주세요!"); return; }
+            
+            // 학년, 반, 이름 각각 저장
+            currentGrade = document.getElementById('student-grade').value;
+            currentClass = document.getElementById('student-class').value;
+            currentStudent = nameInput; 
+            
+            const selectEl = document.getElementById('module-select');
+            currentModuleName = selectEl.value;
+            document.getElementById('current-module-title').innerText = selectEl.options[selectEl.selectedIndex].text;
+            
+            words = modules[currentModuleName]; 
+            showScreen('screen-game');
+            
+            currentIndex = 0; totalTypedChars = 0; totalErrors = 0;
+            inputEl.disabled = true; inputEl.value = '';
+            document.getElementById('wpm').innerText = 0; document.getElementById('accuracy').innerText = 100;
+            
+            renderWords();
+            isPlaying = false;
+            guideEl.innerText = "➡️ 시작하려면 엔터(Enter) 키를 누르세요";
+            guideEl.style.color = "#dd6b20";
+        }
+
+        function renderWords() {
+            containerEl.innerHTML = '';
+            const startIndex = Math.floor(currentIndex / 5) * 5;
+            
+            for (let i = startIndex; i < startIndex + 5; i++) {
+                if (i >= words.length) break;
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word-box';
+
+                if (i < currentIndex) {
+                    wordSpan.classList.add('completed');
+                    wordSpan.innerText = words[i];
+                } else if (i === currentIndex) {
+                    wordSpan.classList.add('current');
+                    const targetText = words[i];
+                    const inputText = inputEl.value;
+                    let displayHTML = '';
+
+                    for (let j = 0; j < targetText.length; j++) {
+                        if (j < inputText.length) {
+                            if (targetText[j] === inputText[j]) displayHTML += `<span class="correct">${targetText[j]}</span>`;
+                            else displayHTML += `<span class="incorrect">${targetText[j]}</span>`;
+                        } else displayHTML += targetText[j];
+                    }
+                    wordSpan.innerHTML = displayHTML;
+                } else {
+                    wordSpan.innerText = words[i];
+                }
+                containerEl.appendChild(wordSpan);
+            }
+            document.getElementById('progress-text').innerText = `진행도: ${currentIndex} / ${words.length} 단어`;
+        }
+
+        function updateStats() {
+            if (!isPlaying) return;
+            const currentTime = new Date().getTime();
+            const timeElapsed = (currentTime - startTime) / 1000 / 60; 
+            const currentInputLen = inputEl.value.length;
+            
+            if (timeElapsed > 0) {
+                const estimatedKeystrokes = (totalTypedChars + currentInputLen) * 2.5; 
+                document.getElementById('wpm').innerText = Math.floor(estimatedKeystrokes / timeElapsed);
+            }
+
+            const totalAttempts = totalTypedChars + currentInputLen;
+            if(totalAttempts > 0) {
+                let acc = Math.floor(((totalAttempts - totalErrors) / totalAttempts) * 100);
+                if(acc < 0) acc = 0;
+                document.getElementById('accuracy').innerText = acc;
+            }
+        }
+
+        function playGame() {
+            isPlaying = true;
+            inputEl.disabled = false; inputEl.value = ''; inputEl.focus();
+            inputEl.placeholder = "치고 스페이스바 누르기"; guideEl.innerText = "";
+            startTime = new Date().getTime();
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateStats, 1000);
+            renderWords();
+        }
+
+        function finishGame() {
+            isPlaying = false; clearInterval(timerInterval);
+            const timeDiff = new Date().getTime() - startTime;
+            const seconds = Math.floor((timeDiff / 1000) % 60);
+            const minutes = Math.floor((timeDiff / (1000 * 60)) % 60);
+            
+            document.getElementById('res-name').innerText = currentStudent;
+            document.getElementById('res-time').innerText = `${minutes}분 ${seconds}초`;
+            document.getElementById('res-wpm').innerText = document.getElementById('wpm').innerText;
+            document.getElementById('res-acc').innerText = document.getElementById('accuracy').innerText;
+            showScreen('screen-result'); 
+        }
+
+        function trySubmitWord() { 
+            const targetText = words[currentIndex];
+            
+            if (inputEl.value === targetText) { 
+                guideEl.innerText = ""; 
+                totalTypedChars += targetText.length; 
+                currentIndex++;
+                
+                inputEl.blur(); 
+                setTimeout(() => {
+                    inputEl.value = ''; inputEl.focus();
+                    if (currentIndex >= words.length) finishGame();
+                    else {
+                        renderWords(); 
+                        inputEl.placeholder = "치고 스페이스바 누르기"; // 항상 똑같은 안내 문구
+                    }
+                }, 10);
+                
+            } else {
+                totalErrors++; 
+                inputEl.style.borderColor = '#e53e3e';
+                setTimeout(() => inputEl.style.borderColor = '#3182ce', 300);
+            }
+        }
+
+        inputEl.addEventListener('input', function() {
+            if (!isPlaying) return;
+
+            if (inputEl.value.includes(' ')) {
+                inputEl.value = inputEl.value.replace(/ /g, ''); 
+                trySubmitWord(); 
+                return;
+            }
+
+            renderWords(); 
+            updateStats(); 
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if(!document.getElementById('screen-game').classList.contains('active')) return;
+
+            if (e.key === 'Enter') {
+                e.preventDefault(); 
+                if (!isPlaying) playGame();
+                else setTimeout(() => trySubmitWord(), 20); 
+            }
+        });
+
+        function sendDataToTeacher() {
+            if(GOOGLE_SCRIPT_URL === "웹앱URL주소를_여기에_붙여넣으세요") { alert("선생님, 아직 코드 첫 줄에 웹 앱 URL을 넣지 않으셨습니다!"); return; }
+            const btn = document.getElementById('submit-btn'); const spinner = document.getElementById('loading-spinner'); const msg = document.getElementById('submit-msg');
+            btn.style.display = 'none'; spinner.style.display = 'block'; msg.innerText = "서버에서 누적 기록을 불러오는 중입니다...";
+
+            const formData = new URLSearchParams();
+            formData.append('grade', currentGrade);        
+            formData.append('className', currentClass);    
+            formData.append('studentName', currentStudent);
+            formData.append('moduleName', currentModuleName);
+            formData.append('playTime', document.getElementById('res-time').innerText);
+            formData.append('wpm', document.getElementById('res-wpm').innerText); 
+            formData.append('accuracy', document.getElementById('res-acc').innerText);
+
+            fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: formData, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+            .then(response => response.json()) 
+            .then(data => { 
+                spinner.style.display = 'none'; 
+                msg.innerText = "✅ 제출 완료! 아래에서 전체 누적 기록을 확인하세요."; 
+                
+                const listEl = document.getElementById('cumulative-list');
+                listEl.innerHTML = '';
+                const moduleOrder = ["1단계_기본자리", "2단계_왼손윗자리", "3단계_왼손아랫자리", "4단계_가운데자리", "5단계_오른손윗자리", "6단계_오른손아랫자리", "7단계_숫자자리"];
+
+                let hasRecord = false;
+                moduleOrder.forEach(m => {
+                    if (data[m]) {
+                        hasRecord = true;
+                        const totalMin = Math.floor(data[m].totalSeconds / 60);
+                        const totalSec = data[m].totalSeconds % 60;
+                        const timeStr = totalMin > 0 ? `${totalMin}분 ${totalSec}초` : `${totalSec}초`;
+                        const displayName = m.split('_')[1] || m;
+                        
+                        // 🌟 새로 추가된 평균 타수 계산 로직 (반올림 처리)
+                        const avgWpm = Math.round(data[m].totalWpm / data[m].count);
+                        
+                        const li = document.createElement('li');
+                        li.style.padding = '8px 0';
+                        li.style.borderBottom = '1px solid #e2e8f0';
+                        li.innerHTML = `✅ <strong>${displayName}</strong> : 총 ${timeStr} 연습 | 평균 <strong>${avgWpm}</strong> 타/분 | 최고 <strong>${data[m].bestWpm}</strong> 타/분`;
+                        listEl.appendChild(li);
+                    }
+                });
+
+                if(!hasRecord) {
+                    listEl.innerHTML = `<li>기록을 불러오지 못했습니다.</li>`;
+                }
+                
+                document.getElementById('cumulative-stats').style.display = 'block';
+            })
+            .catch(error => { 
+                console.error(error);
+                spinner.style.display = 'none'; 
+                msg.innerText = "❌ 오류가 발생했습니다. 인터넷 연결을 확인해주세요."; 
+                btn.style.display = 'block'; 
+            });
+        }
+        function resetGame() {
+            // 버튼과 메시지, 기록판 상태를 원래대로 되돌리고 첫 화면으로 이동
+            document.getElementById('cumulative-stats').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'block';
+            document.getElementById('submit-msg').innerText = '';
+            document.getElementById('user-input').value = '';
+            showScreen('screen-login');
+        }
+    </script>
+</body>
+</html>
