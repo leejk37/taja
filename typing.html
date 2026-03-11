@@ -68,6 +68,20 @@
                 </select>
             </div>
             <button onclick="startModule()">연습 시작하기</button>
+            <div id="main-ranking-container" style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+                <div style="background-color: #fffaf0; padding: 15px; border-radius: 10px; border: 2px dashed #ed8936; width: 280px; text-align: left;">
+                    <h3 style="margin-top: 0; color: #c05621; font-size: 16px; text-align: center;">⏰ 누적 연습시간 TOP 5</h3>
+                    <ol id="main-time-ranking" style="padding-left: 20px; margin: 0; font-size: 14px; color: #7b341e; line-height: 1.8;">
+                        <li>기록을 불러오는 중...</li>
+                    </ol>
+                </div>
+                <div style="background-color: #f0fff4; padding: 15px; border-radius: 10px; border: 2px dashed #38a169; width: 280px; text-align: left;">
+                    <h3 style="margin-top: 0; color: #276749; font-size: 16px; text-align: center;">⚡ 기본자리 평균타수 TOP 5</h3>
+                    <ol id="main-speed-ranking" style="padding-left: 20px; margin: 0; font-size: 14px; color: #22543d; line-height: 1.8;">
+                        <li>기록을 불러오는 중...</li>
+                    </ol>
+                </div>
+            </div>
         </div>
 
         <div id="screen-game" class="screen">
@@ -97,11 +111,16 @@
             <div id="submit-msg" style="margin-top: 15px; font-weight: bold; color: #38a169;"></div>
             
             <div id="cumulative-stats" style="display: none; margin-top: 20px; text-align: left; background-color: #f7fafc; padding: 15px; border-radius: 10px; border: 2px dashed #cbd5e0;">
-                <h3 style="margin-top: 0; color: #2d3748; font-size: 18px; text-align: center;">📊 나의 누적 기록 </h3>
+                <h3 style="margin-top: 0; color: #2d3748; font-size: 18px; text-align: center;">📊 나의 누적 기록</h3>
                 <ul id="cumulative-list" style="list-style: none; padding: 0; margin: 0; font-size: 16px; color: #4a5568;">
                 </ul>
             </div>
-
+            
+            <div id="ranking-stats" style="display: none; margin-top: 20px; text-align: left; background-color: #fffaf0; padding: 15px; border-radius: 10px; border: 2px dashed #ed8936;">
+                <h3 style="margin-top: 0; color: #c05621; font-size: 18px; text-align: center;">🏆 명예의 전당 (연습 시간 TOP 5)</h3>
+                <ol id="ranking-list" style="padding-left: 20px; margin: 0; font-size: 16px; color: #7b341e; font-weight: bold; line-height: 1.8;">
+                </ol>
+            </div>
             <button onclick="resetGame()" style="margin-top:20px; background-color:#718096;">처음으로 돌아가기</button>
         </div>
 
@@ -116,66 +135,65 @@
         const modules = {
             "1단계_기본자리": [
                 // 글쇠: ㅁ, ㄴ, ㅇ, ㄹ / ㅓ, ㅏ, ㅣ (키보드 A,S,D,F / J,K,L)
-                "아이", "나이", "이마", "어머니", "미나리", 
-                "머리", "아니", "미리", "아마", "마리",
-                "나라", "아리아", "이리", "미니", "미어",
-                "라마", "마마", "나나", "미미", "리리",
-                "아리", "마리아", "미아", "아나", "아라",
-                "니어", "리마", "아마리", "아아", "머머"
+                "나라", "어린이", "어머니", "일", "날", "남", "말", "알림", "만남", "얼마", 
+                "언어", "멀리", "널리", "나이", "머리", "미리", "일일", "미안", "난민", "만일", 
+                "이리", "이만", "아마", "미아", "일만", "미만", "인민", "남미", "낭만", "엄마", 
+                "언니", "엉망", "잉어", "밀림", "나날이", "민란", "임란", "안마", "일인", "만인", 
+                "밀알", "알", "안", "암", "망", "미나리", "이마", "머나먼", "님", "임"
             ],
             "2단계_왼손윗자리": [
                 // 추가 글쇠: ㅂ, ㅈ, ㄷ, ㄱ (왼손 윗줄 누적)
-                "가지", "바지", "바다", "다리", "강아지", 
-                "반지", "기린", "방법", "감각", "건강",
-                "김밥", "비빔밥", "지진", "감자", "기자",
-                "직장", "정장", "거미", "거리", "바닥",
-                "장난", "장갑", "장비", "단어", "미덕",
-                "장미", "마감", "비리", "다방", "가방"
+                "가방", "강아지", "건강", "거리", "기린", "기억", "길", "김밥", "감각", "감자", 
+                "갑자기", "걱정", "건전지", "바다", "바닥", "바람", "바지", "반지", "발가락", "발바닥", 
+                "방법", "비밀", "비빔밥", "다리", "단어", "단점", "달리기", "답장", "당장", "다짐", 
+                "마당", "마지막", "먼지", "자전거", "잔디", "잠바", "장갑", "장난감", "장미", "전기", 
+                "전자", "정거장", "정답", "정리", "지각", "지갑", "지진", "직업", "진단", "집안"
             ],
             "3단계_왼손아랫자리": [
                 // 추가 글쇠: ㅋ, ㅌ, ㅊ, ㅍ (왼손 아랫줄 누적)
-                "치마", "기차", "커피", "피자", "파티", 
-                "타자", "파리", "치타", "치킨", "판다",
-                "피리", "피망", "타이어", "파마", "기타",
-                "터치", "차다", "타다", "파다", "차이",
-                "파이", "피지", "타인", "차단", "차창",
-                "카라", "타박", "피터", "파탄", "피라미"
+                "기차", "치마", "커피", "피자", "파티", "타자", "타자기", "파리", "치타", "치킨", 
+                "판다", "피리", "피망", "타이어", "파마", "기타", "터치", "차이", "파이", "타인", 
+                "차단", "마차", "참치", "김치", "잔치", "천지", "천막", "천장", "철판", "철길", 
+                "친척", "침착", "키다리", "칸막이", "칼집", "버터", "바탕", "팀", "판단", "팔걸이", 
+                "파탄", "판자", "타당", "터미널", "철거", "처지", "탈피", "캄캄", "찰칵", "탄탄"
             ],
             "4단계_가운데자리": [
                 // 추가 글쇠: ㅅ, ㅎ, ㅠ / ㅛ, ㅗ, ㅜ (검지를 뻗어서 치는 가운데 글쇠들 누적)
-                "사자", "호랑이", "학교", "우유", "휴지", 
-                "소나무", "포도", "토마토", "피아노", "모자",
-                "자동차", "동화", "수박", "사과", "거북이",
-                "부모님", "구두", "호수", "목욕", "투표",
-                "요리", "유리", "우산", "휴가", "쇼핑",
-                "우주", "두부", "보석", "가수", "표범"
+                "사자", "호랑이", "학교", "우유", "휴지", "소나무", "포도", "토마토", "피아노", "모자", 
+                "자동차", "수박", "거북이", "부모님", "구두", "호수", "목욕", "투표", "요리", "유리", 
+                "우산", "휴가", "쇼핑", "우주", "두부", "보석", "가수", "표범", "동물", "식물", 
+                "농부", "도로", "교실", "도시", "지도", "수도", "학용품", "미술", "수학", "국어", 
+                "도덕", "조사", "효도", "우정", "풍선", "동요", "군인", "눈물", "공룡", "장소"
             ],
             "5단계_오른손윗자리": [
                 // 추가 글쇠: ㅕ, ㅑ, ㅐ, ㅔ (오른손 윗줄 누적)
-                "고양이", "야구", "세대", "개구리", "병아리", 
-                "새", "배", "여우", "돼지", "별",
-                "태양", "해바라기", "개미", "매미", "모래",
-                "노래", "여행", "배구", "달력", "양말",
-                "안경", "지우개", "베개", "양파", "편지",
-                "형", "동생", "병원", "가게", "과자"
+                "고양이", "야구", "개구리", "병아리", "여우", "개미", "매미", "태양", "해바라기", "달력", 
+                "양말", "안경", "지우개", "베개", "양파", "편지", "동생", "가게", "세수", "새", 
+                "배", "해", "별", "노래", "모래", "대나무", "향기", "약국", "매일", "내일", 
+                "생각", "생일", "역사", "연필", "열매", "벌레", "제비", "수영", "방패", "약속", 
+                "체육", "겨울", "해녀", "새벽", "백조", "냄비", "네모", "세모", "벽돌", "배달"
             ],
             "6단계_오른손아랫자리": [
                 // 추가 글쇠: ㅡ (오른손 아랫줄 누적 - 드디어 모든 모음 완성!)
-                "스키", "그림", "음악", "구름", "치즈", 
-                "아이스크림", "스포츠", "스마트폰", "슬리퍼", "스케이트",
-                "가슴", "그릇", "느낌", "드레스", "마스크",
-                "버스", "주스", "크레파스", "튜브", "플라스틱",
-                "포크", "흐름", "으르렁", "얼음", "스웨터",
-                "트럭", "텐트", "프린터", "프로그램", "컴퓨터"
+                "가슴", "가을", "거름", "그늘", "그릇", "그림", "그림자", "구름", "금요일", "금메달", 
+                "느림보", "다음", "드레스", "등산", "마음", "만들기", "믿음", "밤하늘", "버스", "보름달", 
+                "사슴", "스마트폰", "스케치", "스키", "슬기", "슬픔", "시금치", "심부름", "아름다움", "얼음", 
+                "여름", "으르렁", "음악", "은메달", "이름", "즐거움", "지름길", "치즈", "카드", "큰길", 
+                "튼튼", "프로그램", "하늘", "흐름", "흔적", "흑백", "텐트", "스포츠", "마스크", "아이스크림"
             ],
             "7단계_숫자자리": [
                 // 숫자와 문자의 조합 (숫자키 연습)
-                "1학년", "2학년", "3학년", "4학년", "5학년", 
-                "6학년", "100점", "12월", "365일", "24시간",
-                "1000원", "500원", "7월", "8월", "9월",
-                "제1과", "1등", "2등", "3등", "5분",
-                "10분", "30분", "행운의7", "10대", "20대",
-                "100마리", "50일", "8절지", "4계절", "1번"
+                "123", "456", "789", "10", "24", "50", "99", "100", "365", "777", 
+                "1004", "1234", "2026", "8282", "10000",
+                "1학년", "2학년", "3학년", "4학년", "5학년", "6학년", 
+                "1반", "2반", "3반", "4반", "5반", 
+                "1교시", "2교시", "3교시", "4교시", 
+                "100점", "50점", "1등", "2등", "3등", 
+                "10분", "20분", "30분", "60초", 
+                "10살", "11살", "12살", 
+                "100개", "500개", "1000개", 
+                "1일", "2일", "3일", 
+                "1박2일", "3총사"
             ]
         };
 
@@ -209,11 +227,23 @@ const nameInput = document.getElementById('student-name').value.trim();
             currentClass = document.getElementById('student-class').value;
             currentStudent = nameInput; 
             
-            const selectEl = document.getElementById('module-select');
+  const selectEl = document.getElementById('module-select');
             currentModuleName = selectEl.value;
             document.getElementById('current-module-title').innerText = selectEl.options[selectEl.selectedIndex].text;
             
-            words = modules[currentModuleName]; 
+            // 👇 무작위 30개 추출 로직 추가 👇
+            let allWords = [...modules[currentModuleName]]; // 전체 단어 목록 복사
+            
+            // 배열을 무작위로 섞기 (피셔-예이츠 알고리즘)
+            for (let i = allWords.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allWords[i], allWords[j]] = [allWords[j], allWords[i]];
+            }
+            
+            // 섞인 단어 중에서 앞에서부터 딱 30개만 잘라서 사용
+            words = allWords.slice(0, 30);
+            // 👆 여기까지 👆
+
             showScreen('screen-game');
             
             currentIndex = 0; totalTypedChars = 0; totalErrors = 0;
@@ -281,7 +311,7 @@ const nameInput = document.getElementById('student-name').value.trim();
         function playGame() {
             isPlaying = true;
             inputEl.disabled = false; inputEl.value = ''; inputEl.focus();
-            inputEl.placeholder = "치고 스페이스바 누르기"; guideEl.innerText = "";
+            inputEl.placeholder = "여기에 입력하세요"; guideEl.innerText = ""; // 짧고 깔끔하게 변경
             startTime = new Date().getTime();
             if(timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(updateStats, 1000);
@@ -315,7 +345,7 @@ const nameInput = document.getElementById('student-name').value.trim();
                     if (currentIndex >= words.length) finishGame();
                     else {
                         renderWords(); 
-                        inputEl.placeholder = "치고 스페이스바 누르기"; // 항상 똑같은 안내 문구
+                        inputEl.placeholder = ""; // 안내 문구 아예 없애기 (빈칸)
                     }
                 }, 10);
                 
@@ -352,7 +382,7 @@ const nameInput = document.getElementById('student-name').value.trim();
         function sendDataToTeacher() {
             if(GOOGLE_SCRIPT_URL === "웹앱URL주소를_여기에_붙여넣으세요") { alert("선생님, 아직 코드 첫 줄에 웹 앱 URL을 넣지 않으셨습니다!"); return; }
             const btn = document.getElementById('submit-btn'); const spinner = document.getElementById('loading-spinner'); const msg = document.getElementById('submit-msg');
-            btn.style.display = 'none'; spinner.style.display = 'block'; msg.innerText = "서버에서 누적 기록을 불러오는 중입니다...";
+            btn.style.display = 'none'; spinner.style.display = 'block'; msg.innerText = "서버에서 누적 기록과 랭킹을 불러오는 중입니다...";
 
             const formData = new URLSearchParams();
             formData.append('grade', currentGrade);        
@@ -367,37 +397,57 @@ const nameInput = document.getElementById('student-name').value.trim();
             .then(response => response.json()) 
             .then(data => { 
                 spinner.style.display = 'none'; 
-                msg.innerText = "✅ 제출 완료! 아래에서 전체 누적 기록을 확인하세요."; 
+                msg.innerText = "✅ 제출 완료! 나의 기록과 명예의 전당을 확인하세요."; 
                 
+                // 1. 내 개인 기록 처리 (data.personal 사용)
+                const personalData = data.personal;
                 const listEl = document.getElementById('cumulative-list');
                 listEl.innerHTML = '';
                 const moduleOrder = ["1단계_기본자리", "2단계_왼손윗자리", "3단계_왼손아랫자리", "4단계_가운데자리", "5단계_오른손윗자리", "6단계_오른손아랫자리", "7단계_숫자자리"];
 
                 let hasRecord = false;
                 moduleOrder.forEach(m => {
-                    if (data[m]) {
+                    if (personalData[m]) {
                         hasRecord = true;
-                        const totalMin = Math.floor(data[m].totalSeconds / 60);
-                        const totalSec = data[m].totalSeconds % 60;
+                        const totalMin = Math.floor(personalData[m].totalSeconds / 60);
+                        const totalSec = personalData[m].totalSeconds % 60;
                         const timeStr = totalMin > 0 ? `${totalMin}분 ${totalSec}초` : `${totalSec}초`;
                         const displayName = m.split('_')[1] || m;
                         
-                        // 🌟 새로 추가된 평균 타수 계산 로직 (반올림 처리)
-                        const avgWpm = Math.round(data[m].totalWpm / data[m].count);
+                        const avgWpm = Math.round(personalData[m].totalWpm / personalData[m].count);
                         
                         const li = document.createElement('li');
                         li.style.padding = '8px 0';
                         li.style.borderBottom = '1px solid #e2e8f0';
-                        li.innerHTML = `✅ <strong>${displayName}</strong> : 총 ${timeStr} 연습 | 평균 <strong>${avgWpm}</strong> 타/분 | 최고 <strong>${data[m].bestWpm}</strong> 타/분`;
+                        li.innerHTML = `✅ <strong>${displayName}</strong> : 총 ${timeStr} 연습 | 평균 <strong>${avgWpm}</strong> 타/분 | 최고 <strong>${personalData[m].bestWpm}</strong> 타/분`;
                         listEl.appendChild(li);
                     }
                 });
-
-                if(!hasRecord) {
-                    listEl.innerHTML = `<li>기록을 불러오지 못했습니다.</li>`;
-                }
-                
+                if(!hasRecord) listEl.innerHTML = `<li>기록을 불러오지 못했습니다.</li>`;
                 document.getElementById('cumulative-stats').style.display = 'block';
+
+                // 2. 🌟 TOP 5 명예의 전당 랭킹 처리 (data.ranking 사용)
+                const rankingData = data.ranking;
+                const rankingListEl = document.getElementById('ranking-list');
+                rankingListEl.innerHTML = '';
+                
+                rankingData.forEach((rank, index) => {
+                    const totalMin = Math.floor(rank.totalSeconds / 60);
+                    const totalSec = rank.totalSeconds % 60;
+                    const timeStr = totalMin > 0 ? `${totalMin}분 ${totalSec}초` : `${totalSec}초`;
+                    
+                    // 등수별 메달 이모티콘 부여
+                    let medal = "🏅";
+                    if(index === 0) medal = "🥇";
+                    else if(index === 1) medal = "🥈";
+                    else if(index === 2) medal = "🥉";
+
+                    const li = document.createElement('li');
+                    li.style.padding = '3px 0';
+                    li.innerHTML = `${medal} ${rank.name} <span style="color:#a0aec0; font-size:14px; font-weight:normal;">(총 ${timeStr})</span>`;
+                    rankingListEl.appendChild(li);
+                });
+                document.getElementById('ranking-stats').style.display = 'block'; // 랭킹판 보여주기
             })
             .catch(error => { 
                 console.error(error);
@@ -408,12 +458,53 @@ const nameInput = document.getElementById('student-name').value.trim();
         }
         function resetGame() {
             // 버튼과 메시지, 기록판 상태를 원래대로 되돌리고 첫 화면으로 이동
+            document.getElementById('ranking-stats').style.display = 'none'; // resetGame() 함수 안쪽 맨 위에 추가
             document.getElementById('cumulative-stats').style.display = 'none';
             document.getElementById('submit-btn').style.display = 'block';
             document.getElementById('submit-msg').innerText = '';
             document.getElementById('user-input').value = '';
             showScreen('screen-login');
         }
+        function loadMainRankings() {
+            fetch(GOOGLE_SCRIPT_URL)
+            .then(response => response.json())
+            .then(data => {
+                // 연습시간 랭킹 출력
+                const timeList = document.getElementById('main-time-ranking');
+                timeList.innerHTML = '';
+                if(data.timeRanking && data.timeRanking.length > 0) {
+                    data.timeRanking.forEach((rank, index) => {
+                        let medal = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"][index] || "🏅";
+                        const min = Math.floor(rank.totalSeconds / 60);
+                        const sec = rank.totalSeconds % 60;
+                        const timeStr = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
+                        timeList.innerHTML += `<li>${medal} ${rank.name} <span style="font-size:12px;color:#a0aec0;">(${timeStr})</span></li>`;
+                    });
+                } else {
+                    timeList.innerHTML = '<li>아직 기록이 없습니다.</li>';
+                }
+
+                // 기본자리 타수 랭킹 출력
+                const speedList = document.getElementById('main-speed-ranking');
+                speedList.innerHTML = '';
+                if(data.speedRanking && data.speedRanking.length > 0) {
+                    data.speedRanking.forEach((rank, index) => {
+                        let medal = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"][index] || "🏅";
+                        speedList.innerHTML += `<li>${medal} ${rank.name} <span style="font-size:12px;color:#a0aec0;">(${rank.avgWpm}타)</span></li>`;
+                    });
+                } else {
+                    speedList.innerHTML = '<li>아직 기록이 없습니다.</li>';
+                }
+            })
+            .catch(error => {
+                console.error("랭킹 로딩 실패:", error);
+                document.getElementById('main-time-ranking').innerHTML = '<li>데이터 로딩 실패</li>';
+                document.getElementById('main-speed-ranking').innerHTML = '<li>데이터 로딩 실패</li>';
+            });
+        }
+
+        // 브라우저 켜지면 즉시 랭킹 불러오기 실행
+        window.onload = loadMainRankings;
     </script>
 </body>
 </html>
