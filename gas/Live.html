@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타자 연습 실시간 현황판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f4ff;--panel:#fff;--card:#fff;--line:#ebe7fa;--ink:#2b2d42;--sub:#7a7f9e;
+        --green:#22b07d;--amber:#ff9f1c;--blue:#4f7cff;--red:#ff5c7a;--gray:#b4b0cc;--purple:#8b5cf6;--pink:#ff6fb5}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:'Gowun Dodum','Malgun Gothic',sans-serif;min-height:100vh;
+       background:radial-gradient(circle at 0% 0%,#fff1c9 0,transparent 30%),radial-gradient(circle at 100% 0%,#ffd6ec 0,transparent 28%),
+                  radial-gradient(circle at 100% 100%,#d9ecff 0,transparent 35%),var(--bg)}
+  .head{display:flex;align-items:center;gap:14px;padding:14px 22px;margin:14px 18px 0;background:#fff;border-radius:22px;box-shadow:0 6px 20px rgba(108,92,231,.08);flex-wrap:wrap}
+  .head h1{font-family:'Jua';font-weight:400;font-size:30px;margin:0;display:flex;align-items:center;gap:8px}
+  .head h1 .flag{display:inline-block;animation:wave 1.8s ease-in-out infinite}
+  .head h1 .t1{color:#4f7cff}.head h1 .t2{color:#ff6fb5}
+  @keyframes wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg)}}
+  .head select{background:#f6f4ff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:7px 10px;font-size:17px;font-family:inherit}
+  .counts{display:flex;gap:8px;font-size:15px;color:var(--sub)}
+  .counts span{background:#f6f4ff;border-radius:999px;padding:5px 12px}
+  .counts b{color:var(--ink);font-size:20px;margin-left:4px;font-family:'Jua';font-weight:400}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+  .clock{margin-left:auto;font-family:'Jua';font-size:26px;color:var(--purple);font-variant-numeric:tabular-nums}
+  .reset{background:#fff;border:2px solid #ffd0da;color:var(--red);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+  .conn{font-size:13px;color:var(--sub)}
+  .top5{display:flex;gap:10px;padding:12px 22px;margin:12px 18px 0;align-items:center;overflow-x:auto;background:linear-gradient(90deg,#fff6d8,#ffe9f4);border-radius:22px}
+  .top5 .lbl{font-family:'Jua';font-size:18px;white-space:nowrap;color:#b8860b}
+  .top5 .lbl small{font-family:'Gowun Dodum';color:var(--sub);font-size:12px}
+  .pill{display:flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:7px 16px;white-space:nowrap;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+  .pill:nth-child(1){background:linear-gradient(90deg,#ffe066,#ffc93c);font-size:18px}
+  .pill:nth-child(2){background:linear-gradient(90deg,#eef1f6,#dfe4ee)}
+  .pill:nth-child(3){background:linear-gradient(90deg,#ffe0cc,#ffc9a8)}
+  .pill b{font-family:'Jua';font-weight:400;font-size:19px}
+  .pill small{color:var(--sub)}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;padding:16px 18px}
+  .c{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 12px 10px;position:relative;transition:border-color .3s, opacity .3s, transform .2s;box-shadow:0 5px 0 rgba(108,92,231,.07)}
+  .c .av{float:left;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:'Jua';font-size:19px;color:#fff;margin-right:8px}
+  .c.typing{border-color:var(--green);animation:glow 1.6s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(34,176,125,.35)}50%{box-shadow:0 0 0 7px rgba(34,176,125,0)}}
+  .c.ready{border-color:var(--amber)}
+  .c.done{border-color:var(--blue)}
+  .c.idle{opacity:.55;filter:grayscale(.6)}
+  .c.home{border-color:#d9d3f5}
+  .c .prev{font-size:11px;color:#c46b00;background:#fff3e0;border-radius:99px;padding:1px 6px;margin-left:4px}
+  .c .best{font-size:12px;color:var(--sub);margin-top:6px}
+  .c .rk{position:absolute;top:6px;right:8px;font-size:24px;font-family:'Jua';color:var(--sub)}
+  .c .nm{font-family:'Jua';font-size:21px;line-height:38px}
+  .c .st{clear:both;font-size:13px;color:var(--sub);min-height:18px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c .big{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+  .c .wpm{font-family:'Jua';font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+  .c .unit{font-size:13px;color:var(--sub)}
+  .c .acc{margin-left:auto;font-family:'Jua';font-size:21px}
+  .c .acc.low{color:var(--red)}
+  .c .wpm.met,.c .acc.met{color:var(--green)}
+  .c.passed{background:linear-gradient(160deg,#fff,#e9fbf3)}
+  .c .pass{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:99px;padding:2px 8px}
+  .task{display:flex;align-items:center;gap:10px;padding:10px 22px;margin:12px 18px 0;flex-wrap:wrap;background:#fff;border-radius:22px;box-shadow:0 6px 20px rgba(108,92,231,.06)}
+  .task label{font-family:'Jua';font-size:17px;color:var(--purple)}
+  .task select{background:#f6f4ff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:16px;font-family:inherit}
+  .task .sum{font-size:15px;color:var(--sub)}
+  .task .sum b{font-family:'Jua';font-weight:400;font-size:21px;margin:0 2px}
+  .task .sum .ok{color:var(--green)} .task .sum .no{color:var(--red)} .task .sum .none{color:var(--ink)}
+  .c .tk{margin-top:8px;padding:6px 9px;border-radius:12px;font-size:14px;font-family:'Jua';line-height:1.35}
+  .c .tk small{display:block;font-family:'Gowun Dodum';font-size:12px;color:var(--sub)}
+  .c .tk.ok{background:#e3f8ef;color:var(--green)}
+  .c .tk.no{background:#ffe8ee;color:var(--red)}
+  .c .tk.none{background:#f3f1fb;color:var(--sub)}
+  .c.task-ok{border-color:var(--green)}
+  .c .bar{height:10px;background:#f1eefc;border-radius:99px;margin-top:10px;overflow:hidden}
+  .c .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22b07d,#7ee0b5);transition:width .4s}
+  .c.done .bar i{background:linear-gradient(90deg,#4f7cff,#9db6ff)}
+  .c .badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;margin-top:8px;background:#f3f1fb;color:var(--sub)}
+  .c.typing .badge{background:#e3f8ef;color:var(--green)}
+  .c.ready .badge{background:#fff3e0;color:#c46b00}
+  .c.done .badge{background:#eaf0ff;color:var(--blue)}
+  .foot{color:var(--sub);font-size:13px;padding:0 22px 18px}
+  @media (max-width:1400px){.grid{grid-template-columns:repeat(6,1fr)}}
+  @media (max-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1><span class="flag">🏁</span><span class="t1">타자 레이스</span> <span class="t2">현황판</span></h1>
+    <select id="sel-grade"></select>
+    <select id="sel-class"></select>
+    <div class="counts">
+      <span><i class="dot" style="background:var(--green)"></i>연습 중<b id="n-typing">0</b></span>
+      <span><i class="dot" style="background:var(--amber)"></i>준비<b id="n-ready">0</b></span>
+      <span><i class="dot" style="background:var(--blue)"></i>완료<b id="n-done">0</b></span>
+      <span><i class="dot" style="background:var(--gray)"></i>대기<b id="n-idle">0</b></span>
+    </div>
+    <span class="conn" id="conn">연결 중…</span>
+    <span class="clock" id="clock"></span>
+    <button class="reset" id="btn-reset">🧹 기록 지우기</button>
+  </div>
+  <div class="top5"><span class="lbl">🏆 오늘의 TOP 5<br><small>점수 = 타수×정확도</small></span><div id="top5" style="display:flex;gap:10px"></div></div>
+  <div class="task">
+    <label>📋 과제 단계</label>
+    <select id="sel-task"></select>
+    <label>기간</label>
+    <select id="sel-period"><option value="today">오늘</option><option value="week">최근 7일</option><option value="all">전체</option></select>
+    <span class="sum" id="task-sum">과제를 고르면 학생별 통과 여부를 시트 기록으로 확인합니다</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">🎯 통과 기준: 정확도 90% 이상 + 한글 150타 / 영어 100타 이상 (기준을 넘은 숫자는 초록색) · 순위=오늘 최고 점수 · 다른 단계로 넘어가도 직전 기록이 남음 · 초록 테두리=연습 중 · 노랑=시작 전 · 파랑=한 판 완료 · 흐림=20초 넘게 소식 없음 · 정확도 80% 미만은 빨간색</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const db = getDatabase(initializeApp({
+  apiKey: "AIzaSyDHF-83G5LFIIv1LKCV--hv1KdouVpW5tA",
+  authDomain: "taja-live.firebaseapp.com",
+  databaseURL: "https://taja-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "taja-live",
+  storageBucket: "taja-live.firebasestorage.app",
+  messagingSenderId: "423772479356",
+  appId: "1:423772479356:web:b79b792af5eb12b14ecef9"
+}));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STALE_MS = 20000;
+const PASS_ACC = 90, goalOf = k => /영어/.test(k || "") ? 100 : 150;   // 통과 기준: 정확도 90% + 한글 150타 / 영어 100타
+const AV = ["#4f7cff","#ff6fb5","#ff9f1c","#22b07d","#8b5cf6","#ff5c7a","#00b4d8","#e0a800"];
+const avColor = n => AV[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV.length];   // 이름마다 정해진 색
+const STAGE_NAME = k => !k ? "" : (k.includes("_") ? k.replace("_", " ") : k);
+let roster = {}, live = {}, offset = 0, unsub = null;
+// 과제 단계 목록 (학생 화면과 같은 이름 = 시트에 저장되는 이름)
+const STAGES = ["1단계_기본자리","2단계_왼손윗자리","3단계_왼손쌍자음","4단계_왼손아랫자리","5단계_가운데자리","6단계_오른손윗자리","7단계_오른손아랫자리","8단계_숫자자리",
+  "4학년_국어낱말","4학년_수학낱말","4학년_사회낱말","4학년_과학낱말","4학년_국어문장","4학년_수학문장","4학년_사회문장","4학년_과학문장",
+  "한자부수 1-2획(29자)","한자부수 3획(31자)","한자부수 4획(34자)","한자부수 5획(23자)","한자부수 6획(29자)","한자부수 7-8획(29자)","한자부수 9-17획(39자)"];
+// 영어 교과서 단원별 단계 (학생 화면 Taja.html과 같은 이름): 3·4학년 × 1~11단원 × 낱말/문장
+["3학년","4학년"].forEach(g => STAGES.push(g + "_영어전체낱말", g + "_영어전체문장"));   // 학년 전체 섞기
+for (let n = 1; n <= 12; n++) STAGES.push("5학년_받아쓰기문장" + String(n).padStart(2, "0") + "급");   // 5학년 받아쓰기 1~12급
+["3학년","4학년"].forEach(g => { for (let n = 1; n <= 11; n++) ["낱말","문장"].forEach(t => STAGES.push(g + "_영어" + String(n).padStart(2, "0") + "단원" + t)); });
+let task = {}, taskKey = "", taskTimer = null;   // 과제 단계별 시트 기록 {이름: {count, passCount, bestWpm, bestAcc}}
+const hasGas = () => typeof google !== "undefined" && google.script && google.script.run;
+// 현황판이 기억하는 기록: 학생이 다른 단계로 넘어가도 카드에서 사라지지 않게 함
+let last = {};   // 이름 → 가장 최근에 연습한 단계의 기록
+let best = {};   // 이름 → 오늘 가장 높은 점수 기록 (순위는 이것으로 매김)
+let prevState = {};
+function remember(){
+  let finished = false;
+  Object.keys(live).forEach(n => {
+    const r = live[n];
+    if (r && r.state === "done" && prevState[n] !== "done" && r.module === taskKey) finished = true;
+    prevState[n] = r && r.state;
+    if (!r || !r.module || !(r.state === "typing" || r.state === "done")) return;
+    const rec = {module: r.module, wpm: r.wpm, acc: r.acc, score: r.score, progress: r.progress, total: r.total};
+    last[n] = rec;
+    if (r.score > 0 && (!best[n] || r.score > best[n].score)) best[n] = rec;
+  });
+  if (finished) setTimeout(loadTask, 4000);   // 과제 단계를 끝낸 학생이 있으면 시트 저장을 기다렸다가 다시 확인
+}
+
+/* 과제 단계 통과 여부: 구글 시트(시트1)의 저장 기록으로 확인 */
+function loadTask(){
+  taskKey = $("sel-task").value; store("live_task", taskKey); store("live_period", $("sel-period").value);
+  if (!taskKey){ task = {}; $("task-sum").textContent = "과제를 고르면 학생별 통과 여부를 시트 기록으로 확인합니다"; render(); return; }
+  if (!hasGas()) return;
+  $("task-sum").textContent = "확인하는 중…";
+  google.script.run.withSuccessHandler(d => { task = d || {}; render(); })
+    .withFailureHandler(e => { $("task-sum").textContent = "⚠️ 확인 실패: " + e.message; })
+    .getStageStatus($("sel-grade").value, $("sel-class").value, taskKey, $("sel-period").value);
+}
+function taskRow(n){
+  if (!taskKey) return "";
+  const t = task[n];
+  if (!t || !t.count) return '<div class="tk none">⬜ 미도전</div>';
+  if (t.passCount > 0) return '<div class="tk ok">✅ 통과 <small>' + t.passCount + '/' + t.count + '회 통과 · 최고 ' + t.bestWpm + '타 ' + t.bestAcc + '%</small></div>';
+  return '<div class="tk no">❌ 아직 미통과 <small>' + t.count + '회 도전 · 최고 ' + t.bestWpm + '타 ' + t.bestAcc + '%</small></div>';
+}
+
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function fill(el, items, value){ el.innerHTML = items.map(v => `<option>${esc(v)}</option>`).join(""); if (items.includes(value)) el.value = value; }
+
+/* 학생 상태: 오래 소식이 없으면 '대기'로 */
+function stateOf(r){
+  if (!r || r.state === "offline") return "idle";
+  if (r.state === "home") return "home";                       // 단계 고르는 중
+  if (Date.now() + offset - (r.updatedAt || 0) > STALE_MS) return "idle";
+  return r.state;
+}
+
+function render(){
+  const g = $("sel-grade").value, c = $("sel-class").value;
+  const names = [...((roster[g] && roster[g][c]) || [])];
+  Object.keys(live).forEach(n => { if (!names.includes(n)) names.push(n); });   // 명단에 없는 이름도 보이게
+
+  const ranked = names.filter(n => best[n]).sort((a, b) => best[b].score - best[a].score);
+  const rankOf = n => { const i = ranked.indexOf(n); return i < 0 ? "" : (["🥇","🥈","🥉"][i] || (i + 1)); };
+
+  const count = {typing:0, ready:0, done:0, idle:0}, tc = {ok:0, no:0, none:0};
+  $("grid").innerHTML = names.map(n => {
+    const cur = live[n], s = stateOf(cur); count[s === "home" ? "idle" : s]++;
+    // 연습 중·완료면 지금 기록, 그 밖(시작 전·단계 선택·대기)이면 직전 기록을 보여 줌
+    const live_ = cur && (s === "typing" || s === "done");
+    const r = live_ ? cur : last[n];
+    const isPrev = !live_ && !!r;
+    const label = {typing:"연습 중", ready:"시작 전", done:"완료", idle:"대기", home:"단계 고르는 중"}[s]
+                + (s === "ready" && cur.module ? " · " + STAGE_NAME(cur.module) : "");
+    const pct = r && r.total ? Math.round(r.progress / r.total * 100) : 0;
+    const show = !!r;
+    const wpmMet = show && r.wpm >= goalOf(r.module), accMet = show && r.acc >= PASS_ACC;
+    const passed = show && (live_ ? cur.state === "done" : true) && r.progress === r.total && r.total > 0 && wpmMet && accMet;
+    const tOk = taskKey && task[n] && task[n].passCount > 0;
+    if (taskKey){ if (tOk) tc.ok++; else if (task[n] && task[n].count) tc.no++; else tc.none++; }
+    return `<div class="c ${s} ${passed ? "passed" : ""} ${tOk ? "task-ok" : ""}">
+      <span class="rk">${rankOf(n)}</span>
+      <span class="av" style="background:${avColor(n)}">${esc(n.slice(-2, -1) || n[0])}</span><div class="nm">${esc(n)}</div>
+      <div class="st">${r && r.module ? esc(STAGE_NAME(r.module)) + (isPrev ? '<span class="prev">직전 기록</span>' : "") : "&nbsp;"}</div>
+      <div class="big"><span class="wpm ${wpmMet ? "met" : ""}">${show ? r.wpm : "–"}</span><span class="unit">타${show ? " / " + goalOf(r.module) : ""}</span>
+        <span class="acc ${show && r.acc < 80 ? "low" : accMet ? "met" : ""}">${show ? r.acc + "%" : ""}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <span class="badge">${esc(label)}${live_ && r.total ? " · " + r.progress + "/" + r.total : ""}</span>${passed ? '<span class="pass">🏅 통과</span>' : ""}
+      ${taskRow(n)}
+      ${best[n] ? '<div class="best">오늘 최고 ' + best[n].score + '점 (' + esc(STAGE_NAME(best[n].module)) + ')</div>' : ""}
+    </div>`;
+  }).join("") || `<div style="color:var(--sub)">명단이 없습니다.</div>`;
+
+  Object.keys(count).forEach(k => $("n-" + k).textContent = count[k]);
+  if (taskKey) $("task-sum").innerHTML = '<span class="ok">✅ 통과 <b>' + tc.ok + '</b></span> · <span class="no">❌ 미통과 <b>' + tc.no + '</b></span> · <span class="none">⬜ 미도전 <b>' + tc.none + '</b></span>';
+  $("top5").innerHTML = ranked.slice(0, 5).map((n, i) =>
+    `<span class="pill">${["🥇","🥈","🥉","4","5"][i]} <b>${esc(n)}</b> ${best[n].score}점 <small>${best[n].wpm}타·${best[n].acc}%</small></span>`).join("")
+    || `<span style="color:var(--sub)">아직 기록이 없습니다</span>`;
+}
+
+function listen(){
+  if (unsub) unsub();
+  const g = $("sel-grade").value, c = $("sel-class").value;
+  store("live_grade", g); store("live_class", c);
+  live = {}; last = {}; best = {}; prevState = {};
+  loadTask();
+  unsub = onValue(ref(db, `live/${g}/${c}`), snap => { live = snap.val() || {}; remember(); render(); },
+                  err => { $("conn").textContent = "⚠️ 읽기 실패: " + err.message; });
+  render();
+}
+
+onValue(ref(db, ".info/serverTimeOffset"), s => offset = s.val() || 0);
+onValue(ref(db, ".info/connected"), s => $("conn").textContent = s.val() ? "🟢 연결됨" : "🔴 연결 끊김");
+
+$("btn-reset").onclick = () => {
+  const g = $("sel-grade").value, c = $("sel-class").value;
+  if (confirm(`${g} ${c}의 실시간 기록을 모두 지울까요?\n(구글 시트에 저장된 연습 기록은 지워지지 않습니다)`))
+    remove(ref(db, `live/${g}/${c}`)).then(() => { last = {}; best = {}; render(); }).catch(e => alert("지우지 못했습니다: " + e.message));
+};
+
+setInterval(() => {
+  const d = new Date(); $("clock").textContent = d.toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  render();   // 20초 넘게 소식 없는 학생을 흐리게 하려고 주기적으로 다시 그림
+}, 2000);
+
+function start(){
+  const grades = Object.keys(roster).length ? Object.keys(roster).sort() : ["4학년"];
+  fill($("sel-grade"), grades, store("live_grade") || "4학년");
+  const setClasses = () => {
+    const cs = roster[$("sel-grade").value] ? Object.keys(roster[$("sel-grade").value]).sort() : ["해반","달반"];
+    fill($("sel-class"), cs, store("live_class"));
+  };
+  setClasses();
+  $("sel-task").innerHTML = '<option value="">(과제 없음)</option>' + STAGES.map(k => '<option value="' + esc(k) + '">' + esc(STAGE_NAME(k)) + '</option>').join("");
+  if (STAGES.includes(store("live_task"))) $("sel-task").value = store("live_task");
+  if (store("live_period")) $("sel-period").value = store("live_period");
+  $("sel-task").onchange = loadTask; $("sel-period").onchange = loadTask;
+  clearInterval(taskTimer); taskTimer = setInterval(() => { if (taskKey) loadTask(); }, 60000);   // 1분마다 다시 확인
+  $("sel-grade").onchange = () => { setClasses(); listen(); };
+  $("sel-class").onchange = listen;
+  listen();
+}
+
+if (hasGas()) {
+  google.script.run.withSuccessHandler(d => { roster = d || {}; start(); })
+                   .withFailureHandler(() => start()).getStudentData();
+} else start();
+</script>
+</body>
+</html>

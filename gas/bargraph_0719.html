@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4학년 학생별 타자연습 진행상황</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 20px; background-color: #f4f7f6; color: #333; }
+        h2 { text-align: center; color: #2c3e50; }
+        .status-bar { text-align: center; margin-bottom: 10px; font-size: 14px; font-weight: bold; padding: 10px; border-radius: 5px; max-width: 800px; margin: 0 auto 15px auto; }
+        .loading { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .controls { max-width: 800px; margin: 0 auto 20px auto; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; gap: 15px; justify-content: center; align-items: center; }
+        select { padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; min-width: 150px; }
+        .chart-container { max-width: 900px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .legend-box { text-align: center; margin-bottom: 15px; font-size: 13px; }
+        .color-box { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+    <h2>⌨️ 4학년 학생별 타자연습</h2>
+    <div id="status" class="status-bar loading">앱스 스크립트에서 데이터를 불러오는 중...</div>
+
+    <div class="controls">
+        <div>
+            <strong>반:</strong>
+            <select id="classSelect" disabled><option>로딩 중...</option></select>
+        </div>
+        <div>
+            <strong>학생:</strong>
+            <select id="studentSelect" disabled><option>반을 선택하세요</option></select>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <div class="legend-box">
+            <span style="margin-right:15px;"><span class="color-box" style="background:rgba(255, 99, 132, 0.7);"></span>연습중</span>
+            <span style="margin-right:15px;"><span class="color-box" style="background:rgba(255, 159, 64, 0.7);"></span>3급</span>
+            <span style="margin-right:15px;"><span class="color-box" style="background:rgba(54, 162, 235, 0.7);"></span>2급</span>
+            <span><span class="color-box" style="background:rgba(75, 192, 192, 0.7);"></span>1급</span>
+        </div>
+        <canvas id="typingChart"></canvas>
+    </div>
+
+    <script>
+        const scriptUrl = 'https://script.google.com/macros/s/AKfycbzBkMYXt_KriQWUXxqZWuGTYzWh3bV1qX8vINDJ8VNI7gCrPQNbIaAIZ-jFsVZplP3X/exec?action=getAchievementData';
+
+        let fullData = [];
+        let chartInstance = null;
+
+        const classSelect = document.getElementById('classSelect');
+        const studentSelect = document.getElementById('studentSelect');
+        const statusText = document.getElementById('status');
+
+        window.onload = function() {
+            fetch(scriptUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if(data.error) throw new Error(data.error);
+                    fullData = data;
+                    statusText.textContent = "✅ 데이터 연결 성공 (Apps Script)";
+                    statusText.className = "status-bar success";
+                    populateClasses();
+                })
+                .catch(error => {
+                    console.error("에러 발생:", error);
+                    statusText.innerHTML = "❌ 데이터를 불러올 수 없습니다.<br>앱스 스크립트 주소나 action 파라미터를 확인해주세요.";
+                    statusText.className = "status-bar error";
+                });
+        };
+
+        function populateClasses() {
+            const classes = [...new Set(fullData.map(item => item['반']).filter(Boolean))].sort();
+            classSelect.innerHTML = '<option value="">반 선택</option>';
+            classes.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c; option.textContent = c;
+                classSelect.appendChild(option);
+            });
+            classSelect.disabled = false;
+        }
+
+classSelect.addEventListener('change', function() {
+    const selectedClass = this.value;
+    // '학급 전체 보기' 옵션을 추가합니다.
+    studentSelect.innerHTML = '<option value="ALL">--- 학급 전체 보기 ---</option>';
+    if (!selectedClass) { studentSelect.disabled = true; return; }
+
+    const students = [...new Set(fullData.filter(item => item['반'] === selectedClass).map(item => item['이름']))].sort();
+    students.forEach(s => {
+        const option = document.createElement('option');
+        option.value = s; option.textContent = s;
+        studentSelect.appendChild(option);
+    });
+    studentSelect.disabled = false;
+});
+
+// studentSelect.addEventListener 부분 수정
+studentSelect.addEventListener('change', function() {
+    const selectedClass = classSelect.value;
+    const selectedStudent = this.value;
+
+    if (selectedStudent === "ALL") {
+        // 1. 전체 데이터를 가져와서 학급 전체 평균 계산
+        const classData = fullData.filter(item => item['반'] === selectedClass);
+        const aggregatedData = aggregateClassData(classData); 
+        // 2. 새로운 그리기 함수 호출
+        drawChart(aggregatedData, selectedClass + " 학급 전체"); 
+    } else {
+        // 3. 기존 개별 학생 조회
+        const studentData = fullData.filter(item => item['반'] === selectedClass && item['이름'] === selectedStudent);
+        drawChart(studentData, selectedStudent);
+    }
+});
+
+        function drawChart(data, studentName) {
+            const fixedStages = [
+                "1단계_기본자리", "2단계_왼손윗자리", "3단계_왼손쌍자음", "4단계_왼손아랫자리", 
+                "5단계_가운데자리", "6단계_오른손윗자리", "7단계_오른손아랫자리", "8단계_숫자자리",
+                "4학년_교과낱말", "4학년_교과단문", "4학년_영어낱말", "4학년_영어단문"
+            ];
+
+            const labels = fixedStages;
+
+            const speeds = fixedStages.map(stage => {
+                const record = data.find(item => item['연습 단계'] === stage || item['연습단계'] === stage);
+                return record ? (parseFloat(record['평균 타수'] || record['평균타수']) || 0) : 0;
+            });
+
+            // ★ 수정됨: Code.gs 수정 없이도 '연습 횟수'를 스스로 찾도록 변경!
+            const counts = fixedStages.map(stage => {
+                const record = data.find(item => item['연습 단계'] === stage || item['연습단계'] === stage);
+                // '시도 횟수'가 없으면 '연습 횟수'를 찾음
+                return record ? (parseInt(record['시도 횟수'] || record['시도횟수'] || record['연습 횟수'] || record['연습횟수']) || 0) : 0;
+            });
+
+            const colors = speeds.map(s => 
+                s === 0 ? 'rgba(200, 200, 200, 0.4)' : 
+                s < 100 ? 'rgba(255, 99, 132, 0.7)' :  
+                s < 130 ? 'rgba(255, 159, 64, 0.7)' :  
+                s < 150 ? 'rgba(54, 162, 235, 0.7)' :  
+                'rgba(75, 192, 192, 0.7)'              
+            );
+
+            if (chartInstance) chartInstance.destroy();
+            
+            // ★ 수정됨: ChartDataLabels 플러그인이 정상 작동하도록 등록
+            Chart.register(ChartDataLabels);
+
+            const ctx = document.getElementById('typingChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '평균 타수',
+                        data: speeds,
+                        backgroundColor: colors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', 
+                    responsive: true,
+                    layout: {
+                        padding: { right: 50 } 
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: `[${studentName}] 학생 자리별 타수 분석`, font: { size: 16 } },
+                        annotation: {
+                            annotations: {
+                                l100: { type: 'line', xMin: 100, xMax: 100, borderColor: '#ff6384', borderWidth: 2, borderDash: [5, 5] },
+                                l130: { type: 'line', xMin: 130, xMax: 130, borderColor: '#36a2eb', borderWidth: 2, borderDash: [5, 5] },
+                                l150: { type: 'line', xMin: 150, xMax: 150, borderColor: '#4bc0c0', borderWidth: 2, borderDash: [5, 5] }
+                            }
+                        },
+                        // 데이터 라벨 설정 (막대 옆에 숫자 표시)
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#333',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: function(value, context) {
+                                const index = context.dataIndex;
+                                const tryCount = counts[index];
+                                
+                                if (value === 0 || tryCount === 0) return '';
+                                
+                                return value + ' (' + tryCount + '회)';
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, suggestedMax: 200, title: { display: true, text: '타수 (WPM)' } },
+                        y: { ticks: { font: { size: 12, weight: 'bold' } } } 
+                    }
+                }
+            });
+        }
+        function aggregateClassData(data) {
+    const fixedStages = ["1단계_기본자리", "2단계_왼손윗자리", "3단계_왼손쌍자음", "4단계_왼손아랫자리", 
+                         "5단계_가운데자리", "6단계_오른손윗자리", "7단계_오른손아랫자리", "8단계_숫자자리",
+                         "4학년_교과낱말", "4학년_교과단문", "4학년_영어낱말", "4학년_영어단문"];
+    
+    return fixedStages.map(stage => {
+        const stageRecords = data.filter(item => (item['연습 단계'] === stage || item['연습단계'] === stage));
+        const values = stageRecords.map(r => parseFloat(r['평균 타수'] || r['평균타수']) || 0).filter(v => v > 0);
+        const avg = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+        
+        return {
+            '연습 단계': stage,
+            '평균 타수': avg,
+            '시도 횟수': stageRecords.length // 이 단계에 참여한 학생 수 또는 연습 기록 수
+        };
+    });
+}
+    </script>
+</body>
+</html>

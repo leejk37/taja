@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>청평초 - 전일 타자 연습 랭킹</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f7fafc; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 95%; max-width: 900px; text-align: center; }
+        h2 { color: #2b6cb0; margin-bottom: 5px; }
+        .date-label { color: #718096; margin-bottom: 25px; font-weight: bold; }
+        #loading { margin: 50px 0; font-size: 18px; color: #4a5568; }
+        .chart-area { position: relative; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🏆 전일 타자 연습 랭킹</h2>
+        <div id="date-text" class="date-label">데이터를 불러오는 중...</div>
+        <div id="loading">📊 학생들의 노력을 계산하고 있습니다. 잠시만 기다려주세요...</div>
+        <div class="chart-area" id="chart-area">
+            <canvas id="practiceChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            google.script.run
+                .withSuccessHandler(drawChart)
+                .withFailureHandler(function(err) {
+                    document.getElementById('loading').innerHTML = "❌ 에러 발생: " + err.message;
+                })
+                .getYesterdayPracticeData();
+        };
+
+        function drawChart(response) {
+            document.getElementById('loading').style.display = 'none';
+
+            let dateStr = "어제";
+            if(response.dateLabel) {
+                let d = new Date(response.dateLabel);
+                dateStr = !isNaN(d) ? (d.getMonth()+1) + "월 " + d.getDate() + "일 기록" : response.dateLabel;
+            }
+            document.getElementById('date-text').innerText = dateStr;
+
+            const data = response.records;
+            if (!data || data.length === 0) {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('loading').innerText = "보여줄 데이터가 없습니다.";
+                return;
+            }
+
+            const labels = data.map(item => item.name);
+            const times = data.map(item => item.time);
+
+            // ✨ 학생 1명당 30px, 최소 300px
+            const chartHeight = Math.max(300, data.length * 30);
+            document.getElementById('chart-area').style.height = chartHeight + 'px';
+
+            const colors = times.map((t, index) => {
+                if (t === 0) return '#FC8181';      // 🔴 미연습
+                if (index === 0) return '#ECC94B';  // 🥇 금
+                if (index === 1) return '#A0AEC0';  // 🥈 은
+                if (index === 2) return '#ED8936';  // 🥉 동
+                return '#4299E1';
+            });
+
+            new Chart(document.getElementById('practiceChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '연습 시간 (분)',
+                        data: times,
+                        backgroundColor: colors,
+                        borderRadius: 5,
+                        barThickness: 20  // ← 원하는 px 값으로 조절 (20~40 추천)
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { position: 'top',beginAtZero: true, title: { display: true, text: '시간 (분)' } },
+                        y: { ticks: { font: { size: 13, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
