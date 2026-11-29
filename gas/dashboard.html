@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>청평초 타자연습 데이터 대시보드</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Malgun Gothic', sans-serif; background-color: #f0f4f8; padding: 20px; text-align: center; margin: 0; }
+    .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h1 { color: #2b6cb0; margin-bottom: 5px; }
+    p.sub { color: #718096; margin-bottom: 30px; font-size: 15px; }
+    
+    .chart-wrapper { display: flex; flex-direction: column; gap: 25px; margin-bottom: 20px; }
+    .chart-box { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 25px; width: 100%; box-sizing: border-box; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    
+    h3 { color: #4a5568; margin-top: 0; font-size: 19px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 20px;}
+    
+    .grid-box { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: left; background: #fff; padding: 20px; border-radius: 10px; border: 2px dashed #cbd5e0; }
+    .col-badge { display: flex; flex-direction: column; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .badge-header { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #cbd5e0; }
+    
+    .section-title { font-size: 13px; font-weight: bold; color: #4a5568; margin-top: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .name-container { margin-bottom: 15px; min-height: 40px; }
+    
+    .count-badge-total { font-size: 11px; background: #e2e8f0; color: #4a5568; padding: 2px 8px; border-radius: 10px; }
+
+    .name-badge { display: inline-block; padding: 5px 12px; border-radius: 20px; margin: 3px; font-size: 14px; font-weight: bold; }
+    .master-badge { box-shadow: 0 0 8px rgba(234, 179, 8, 0.6); transform: scale(1.05); border-width: 2px !important; }
+    
+    .count-row { margin-bottom: 6px; padding: 4px; background: #fff; border-radius: 6px; border: 1px solid #edf2f7; display: flex; align-items: center; flex-wrap: wrap; }
+    .count-label { font-size: 12px; font-weight: bold; color: #718096; width: 40px; text-align: center; margin-right: 5px; background: #e2e8f0; padding: 3px 0; border-radius: 12px; }
+
+    .b-1 { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
+    .b-2 { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
+    .b-3 { background: #ffedd5; color: #9a3412; border: 1px solid #f97316; }
+
+    #loading { font-size: 18px; color: #718096; font-weight: bold; margin: 50px 0; }
+    
+    /* 그래프 2개 나란히 배치용 (화면이 크면 양옆, 작으면 위아래) */
+    .half-chart-container { display: flex; gap: 20px; flex-wrap: wrap; }
+    .half-chart-box { flex: 1; min-width: 400px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 25px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📊 우리반 학습 통계 대시보드</h1>
+    <p class="sub">전 자리를 정복한 마스터와 부분 달성자를 확인해 보세요!</p>
+    
+    <div id="loading">데이터를 분석하여 마스터 명단을 추출하고 있습니다... ⏳</div>
+    
+    <div class="chart-wrapper" id="charts" style="display: none;">
+      
+      <div class="chart-box">
+        <h3>🏆 자랑스러운 급수 획득자 명단</h3>
+        <div class="grid-box">
+          <div class="col-badge">
+            <div class="badge-header" style="color:#b7791f;">🥇 1급</div>
+            <div class="section-title">👑 전 자리 마스터 <span id="count-all-1" class="count-badge-total"></span></div>
+            <div id="list-all-1" class="name-container"></div>
+            <div class="section-title">🏅 부분 획득 현황 <span id="count-some-1" class="count-badge-total"></span></div>
+            <div id="list-some-1" class="name-container"></div>
+          </div>
+          <div class="col-badge">
+            <div class="badge-header" style="color:#4a5568;">🥈 2급</div>
+            <div class="section-title">👑 전 자리 마스터 <span id="count-all-2" class="count-badge-total"></span></div>
+            <div id="list-all-2" class="name-container"></div>
+            <div class="section-title">🏅 부분 획득 현황 <span id="count-some-2" class="count-badge-total"></span></div>
+            <div id="list-some-2" class="name-container"></div>
+          </div>
+          <div class="col-badge">
+            <div class="badge-header" style="color:#9c4221;">🥉 3급</div>
+            <div class="section-title">👑 전 자리 마스터 <span id="count-all-3" class="count-badge-total"></span></div>
+            <div id="list-all-3" class="name-container"></div>
+            <div class="section-title">🏅 부분 획득 현황 <span id="count-some-3" class="count-badge-total"></span></div>
+            <div id="list-some-3" class="name-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>⏱️ 일별 평균 연습시간 (해반 vs 달반)</h3>
+        <canvas id="timeAvgChart" style="max-height: 350px;"></canvas>
+      </div>
+      
+      <div class="chart-box">
+        <h3>👥 일별 참여 학생 수 (해반 vs 달반)</h3>
+        <canvas id="countChart" style="max-height: 350px;"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>🔥 해반 vs 달반 누적 연습량 대결 <span style="font-size: 14px; color: #718096; font-weight: normal;">(3월 30일부터 누적)</span></h3>
+        <canvas id="classChart" style="max-height: 350px;"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>🏅 전체 자리별 급수 획득 비율</h3>
+        <canvas id="levelChart" style="max-height: 350px;"></canvas>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    google.script.run.withSuccessHandler(drawCharts).getDashboardStats();
+    google.script.run.withSuccessHandler(drawTrendCharts).getClassTrendData(); // ✨ 함수명 변경
+
+    function renderMasterNames(elementId, nameArray, badgeClass, countId) {
+      const el = document.getElementById(elementId);
+      const countEl = document.getElementById(countId);
+      const count = nameArray ? nameArray.length : 0;
+      if (countEl) countEl.innerText = `총 ${count}명`;
+      if (count === 0) { el.innerHTML = "<span style='color:#a0aec0; font-size:13px;'>아직 마스터가 없습니다.</span>"; return; }
+      el.innerHTML = nameArray.map(name => `<span class="name-badge master-badge ${badgeClass}">${name}</span>`).join(" ");
+    }
+
+    function renderGroupedNames(elementId, groupedObject, badgeClass, countId) {
+      const el = document.getElementById(elementId);
+      const countEl = document.getElementById(countId);
+      let totalCount = 0;
+      if (groupedObject) Object.values(groupedObject).forEach(arr => totalCount += arr.length);
+      if (countEl) countEl.innerText = `총 ${totalCount}명`;
+      if (totalCount === 0) { el.innerHTML = "<span style='color:#a0aec0; font-size:13px;'>아직 기록이 없습니다.</span>"; return; }
+
+      const counts = Object.keys(groupedObject).map(Number).sort((a, b) => b - a);
+      let html = "";
+      counts.forEach(count => {
+        let names = groupedObject[count].map(name => `<span class="name-badge ${badgeClass}">${name}</span>`).join(" ");
+        html += `<div class="count-row"><span class="count-label">${count}개</span> ${names}</div>`;
+      });
+      el.innerHTML = html;
+    }
+
+    function drawCharts(data) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('charts').style.display = 'flex';
+
+      renderMasterNames('list-all-1', data.studentLists["전체_1급"], 'b-1', 'count-all-1');
+      renderMasterNames('list-all-2', data.studentLists["전체_2급"], 'b-2', 'count-all-2');
+      renderMasterNames('list-all-3', data.studentLists["전체_3급"], 'b-3', 'count-all-3');
+
+      renderGroupedNames('list-some-1', data.studentLists["부분_1급"], 'b-1', 'count-some-1');
+      renderGroupedNames('list-some-2', data.studentLists["부분_2급"], 'b-2', 'count-some-2');
+      renderGroupedNames('list-some-3', data.studentLists["부분_3급"], 'b-3', 'count-some-3');
+
+      new Chart(document.getElementById('classChart').getContext('2d'), {
+        type: 'pie',
+        data: { labels: ['해반 ☀️', '달반 🌙'], datasets: [{ data: data.classStats, backgroundColor: ['#f6ad55', '#4fd1c5'], borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      new Chart(document.getElementById('levelChart').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: ['1급', '2급', '3급', '도전 중', '타수 부족'], datasets: [{ data: [ data.levels["1급"], data.levels["2급"], data.levels["3급"], data.levels["도전중"], data.levels["타수부족"] ], backgroundColor: ['#fef08a', '#e2e8f0', '#ffedd5', '#90cdf4', '#feb2b2'], borderWidth: 1 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // ✨ 두 개의 별도 그래프를 그리는 함수
+    function drawTrendCharts(data) {
+      if (!data) return; 
+      
+      // 1. 평균 연습시간 그래프
+      const ctxTime = document.getElementById('timeAvgChart').getContext('2d');
+      new Chart(ctxTime, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [
+            { label: '해반 평균 연습시간', data: data.hae.timeAvg, borderColor: 'rgba(255, 99, 132, 1)', backgroundColor: 'rgba(255, 99, 132, 0.2)', borderWidth: 3, tension: 0.3, fill: true },
+            { label: '달반 평균 연습시간', data: data.dal.timeAvg, borderColor: 'rgba(54, 162, 235, 1)', backgroundColor: 'rgba(54, 162, 235, 0.2)', borderWidth: 3, tension: 0.3, fill: true }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { title: { display: true, text: '평균 연습시간 (분)' }, beginAtZero: true }
+          }
+        }
+      });
+
+      // 2. 참여자 수 그래프 (Max 22명)
+      const ctxCount = document.getElementById('countChart').getContext('2d');
+      new Chart(ctxCount, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [
+            { label: '해반 참여자 수(명)', data: data.hae.count, borderColor: 'rgba(255, 159, 64, 1)', backgroundColor: 'rgba(255, 159, 64, 0.2)', borderWidth: 3, tension: 0.3, fill: true },
+            { label: '달반 참여자 수(명)', data: data.dal.count, borderColor: 'rgba(75, 192, 192, 1)', backgroundColor: 'rgba(75, 192, 192, 0.2)', borderWidth: 3, tension: 0.3, fill: true }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { 
+              title: { display: true, text: '참여자 수 (명)' }, 
+              beginAtZero: true,
+              max: 22, // 재적 22명
+              ticks: { stepSize: 2 } // 2명 단위로 눈금 표시
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

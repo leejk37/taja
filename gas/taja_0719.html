@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>청평초등학교 - 맞춤형 타자 연습</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f4f8; margin-top: 50px; }
+        #app-container { background-color: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; width: 750px; min-height: 400px; }
+        h2 { color: #2b6cb0; margin-bottom: 20px; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        .gateway-container { display: flex; gap: 25px; justify-content: center; margin-top: 30px; }
+        .gateway-card { background: #fff; border: 3px solid #e2e8f0; border-radius: 15px; width: 280px; padding: 30px 20px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+        .gateway-card:hover { border-color: #3182ce; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(49,130,206,0.15); }
+        .gateway-card.subject:hover { border-color: #38a169; box-shadow: 0 10px 20px rgba(56,161,105,0.15); }
+        .gateway-icon { font-size: 50px; margin-bottom: 15px; }
+        .gateway-title { font-size: 22px; font-weight: bold; color: #2d3748; margin-bottom: 10px; }
+        .gateway-desc { font-size: 15px; color: #718096; line-height: 1.5; }
+
+        .input-group { margin: 20px 0; }
+        .input-group input, .input-group select { font-size: 20px; padding: 10px; border: 2px solid #cbd5e0; border-radius: 8px; margin: 5px; transition: 0.3s; }
+        button { font-size: 20px; padding: 12px 30px; background-color: #3182ce; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background-color: #2b6cb0; }
+        
+        #word-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-bottom: 30px; min-height: 60px; align-items: center; }
+        .word-box { font-size: 28px; font-weight: bold; padding: 10px 15px; border-radius: 8px; background-color: #edf2f7; color: #a0aec0; transition: all 0.2s; max-width: 90%; word-break: keep-all; line-height: 1.4; }
+        .word-box.current { background-color: #ebf8ff; color: #2d3748; border: 2px solid #3182ce; transform: scale(1.05); }
+        .word-box.completed { background-color: #e2e8f0; color: #cbd5e0; text-decoration: line-through; }
+        
+        .correct { color: #38a169; }
+        .incorrect { color: #e53e3e; background-color: #fed7d7; }
+        #user-input { font-size: 22px; width: 85%; padding: 15px; border: 3px solid #cbd5e0; border-radius: 10px; text-align: center; outline: none; }
+        #user-input:focus { border-color: #3182ce; }
+        #stats { margin-top: 30px; font-size: 18px; color: #4a5568; display: flex; justify-content: space-around; background-color: #edf2f7; padding: 15px; border-radius: 10px; }
+        #guide-message { font-size: 20px; font-weight: bold; color: #e53e3e; margin-bottom: 15px; min-height: 30px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3182ce; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 20px auto; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #footer { margin-top: 20px; color: #a0aec0; font-size: 14px; text-align: center; width: 100%; }
+        .back-btn { background-color: #718096; padding: 8px 15px; font-size: 15px; margin-bottom: 20px; }
+
+        #practice-modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
+        .practice-modal-content { background: white; margin: 5% auto; padding: 25px; width: 90%; max-width: 800px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-align: center; }
+        .practice-close-btn { float: right; cursor: pointer; font-size: 28px; font-weight: bold; color: #aaa; }
+        .practice-close-btn:hover { color: #333; }
+        .chart-wrapper { position: relative; height: 500px; width: 100%; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: -20px; margin-bottom: 20px;">
+            <button onclick="window.open(GOOGLE_SCRIPT_URL + '?action=time', '_blank')" style="background-color: #3182ce; color: white; font-size: 14px; padding: 8px 15px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">⏱️ 어제 연습시간</button>
+            <button onclick="window.open(GOOGLE_SCRIPT_URL + '?action=teacher', '_blank')" style="background-color: #4a5568; color: white; font-size: 14px; padding: 8px 15px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 0;">👨‍🏫 교사 대시보드</button>
+        </div>
+        
+        <div style="text-align: center; margin: 15px;">
+  <h4 style="margin-bottom: 10px; color: #333;">🏆 명예의 전당(기초타자연습) 🏆</h4>
+  
+  <table style="margin: 0 auto; border-collapse: collapse; width: 100%; max-width: 500px; font-size: 14px; border: 1px solid #ccc;">
+    <thead>
+      <tr style="background-color: #f8f9fa;">
+        <th style="padding: 8px; border: 1px solid #ccc; width: 33%; color: #d4af37;"><b>🥇 1급</th>
+        <th style="padding: 8px; border: 1px solid #ccc; width: 33%; color: #999;"><b>🥈 2급</th>
+        <th style="padding: 8px; border: 1px solid #ccc; width: 33%; color: #cd7f32;"><b>🥉 3급</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td id="list-1급" style="padding: 10px; border: 1px solid #ccc; vertical-align: top;">로딩중...</td>
+        <td id="list-2급" style="padding: 10px; border: 1px solid #ccc; vertical-align: top;">로딩중...</td>
+        <td id="list-3급" style="padding: 10px; border: 1px solid #ccc; vertical-align: top;">로딩중...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+        <div id="screen-gateway" class="screen active">
+            <h2>🏫 청평초등학교 맞춤형 타자 연습</h2>
+            <p style="color: #4a5568; font-size: 18px; font-weight: bold;">어떤 연습을 시작할까요?</p>
+            <div class="gateway-container">
+                <div class="gateway-card" onclick="goToSetup('basic')">
+                    <div class="gateway-icon">⌨️</div>
+                    <div class="gateway-title" style="color:#2b6cb0;">기초 타자 연습</div>
+                    <div class="gateway-desc">키보드 자리를 익히고<br>기본기를 다지는 공간입니다.<br><strong>(1단계 ~ 8단계)</strong></div>
+                </div>
+                <div class="gateway-card subject" onclick="goToSetup('subject')">
+                    <div class="gateway-icon">📚</div>
+                    <div class="gateway-title" style="color:#276749;">학년별 교과 연습</div>
+                    <div class="gateway-desc">국,수,사,과 교과 개념을<br>낱말, 단문, 장문으로 복습합니다.<br><strong>(교과서 핵심 내용)</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-login" class="screen">
+            <button class="back-btn" onclick="showScreen('screen-gateway')">⬅️ 뒤로 가기</button>
+            <h2 id="setup-title">연습 준비</h2>
+            
+            <p style="color: #718096;">자신의 학년, 반, 이름을 선택하세요.</p>
+            <div class="input-group">
+                <select id="student-grade" style="width: 100px;" onchange="updateNameList()">
+                    <option value="">학년 선택</option>
+                    <option value="1학년">1학년</option>
+                    <option value="2학년">2학년</option>
+                    <option value="3학년">3학년</option>
+                    <option value="4학년" selected>4학년</option>
+                    <option value="5학년">5학년</option>
+                    <option value="6학년">6학년</option>
+                </select>
+                <select id="student-class" style="width: 100px;" onchange="updateNameList()">
+                    <option value="">반 선택</option>
+                    <option value="해반">해반</option>
+                    <option value="달반">달반</option>
+                </select>
+                <select id="student-name" style="width: 140px;">
+                    <option value="">이름 로딩 중...</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <select id="module-select-basic" style="display: none; font-weight: bold; color: #2b6cb0;">
+                    <option value="1단계_기본자리">1단계: 기본자리 연습 (ㅁㄴㅇㄹ ㅓㅏㅣ)</option>
+                    <option value="2단계_왼손윗자리">2단계: 왼손 윗자리 (ㅂㅈㄷㄱㅅ)</option>
+                    <option value="3단계_왼손쌍자음">3단계: 왼손 쌍자음 (ㅃㅉㄸㄲㅆ)</option> 
+                    <option value="4단계_왼손아랫자리">4단계: 왼손 아랫자리 (ㅋㅌㅊㅍ)</option>
+                    <option value="5단계_가운데자리">5단계: 가운데 자리 (ㅎㅠ ㅛㅗㅜ)</option>
+                    <option value="6단계_오른손윗자리">6단계: 오른손 윗자리 (ㅕㅑㅐㅔㅒㅖ)</option>
+                    <option value="7단계_오른손아랫자리">7단계: 오른손 아랫자리 (ㅡ , . / ?)</option>
+                    <option value="8단계_숫자자리">8단계: 숫자자리 (1~0)</option>
+                </select>
+                <select id="module-select-subject" style="display: none; font-weight: bold; color: #276749;">
+                    <option value="4학년_교과낱말">📚 4학년 교과 핵심 낱말</option>
+                    <option value="4학년_교과단문">🎯 4학년 교과 핵심 문장</option>
+//                    <option value="4학년_교과장문">📜 4학년 교과서</option>
+                    <option value="한자부수 1-2획(29자)">📜 한자부수 1-2획(29자)</option>
+                    <option value="한자부수 3획(31자)">📜 한자부수 3획(31자)</option>
+                    <option value="한자부수 4획(34자)">📜 한자부수 4획(34자)</option>
+                    <option value="한자부수 5획(23자)">📜 한자부수 5획(23자)</option>
+                    <option value="한자부수 6획(29자)">📜 한자부수 6획(29자)</option>
+                    <option value="한자부수 7-8획(29자)">📜 한자부수 7-8획(29자)</option>
+                    <option value="한자부수 9-17획(39자)">📜 한자부수 9-17획(39자)</option>
+                </select>
+            </div>
+            
+            <button onclick="startModule()">연습 시작하기</button>
+            <div id="start-error" style="color: #e53e3e; font-weight: bold; margin-top: 10px; display: none;"></div>
+            
+            <div id="main-ranking-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; text-align: left;">
+                <div style="background-color: #fffaf0; padding: 15px; border-radius: 10px; border: 2px dashed #ed8936;">
+                    <h3 style="margin-top: 0; color: #c05621; font-size: 16px; text-align: center;">⏰ 누적 연습시간 TOP 5</h3>
+                    <ol id="main-time-ranking" style="padding-left: 20px; margin: 0; font-size: 14px; color: #7b341e; line-height: 1.8;"><li>로딩 중...</li></ol>
+                </div>
+                <div style="background-color: #f0fff4; padding: 15px; border-radius: 10px; border: 2px dashed #38a169;">
+                    <h3 style="margin-top: 0; color: #276749; font-size: 16px; text-align: center;">⚡ 최근 우수 기록 TOP 5</h3>
+                    <ol id="main-speed-ranking" style="padding-left: 20px; margin: 0; font-size: 14px; color: #22543d; line-height: 1.8;"><li>로딩 중...</li></ol>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <h2 id="current-module-title">타자 연습</h2>
+            <div style="margin-bottom: 15px; font-size: 18px; color: #2b6cb0; font-weight: bold;">
+                도전자: <span id="display-student-name"></span>
+            </div>
+            <div id="guide-message" style="color:#dd6b20;">준비가 되면 엔터키를 누르세요</div>
+            <div id="word-container"></div>
+            
+            <div style="margin-top:20px; color:#718096; font-weight:bold;" id="progress-text">진행도: 0 / 0 단어</div>
+            <input type="text" id="user-input" style="padding: 10px; font-size: 18px; width: 300px; text-align: center;" disabled>
+            <div id="stats"><div>현재 타수: <span id="wpm">0</span></div><div>정확도: <span id="accuracy">100</span>%</div></div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h2>🎉 연습 완료!</h2>
+            <div id="stats" style="flex-direction: column; gap: 10px; font-size: 22px; margin-bottom: 20px;">
+                <div>이름: <strong id="res-name"></strong></div>
+                <div>소요 시간: <strong id="res-time"></strong></div>
+                <div>평균 타수: <strong id="res-wpm"></strong> 타/분</div>
+                <div>정확도: <strong id="res-acc"></strong> %</div>
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 10px;">
+                <button id="btn-quick-submit" onclick="submitData('true')" style="background-color: #38a169;">⚡ 빠른 제출 (기록만)</button>
+                <button id="btn-full-submit" onclick="submitData('false')" style="background-color: #3182ce;">📊 제출 및 누적기록 보기</button>
+            </div>
+            <div class="loader" id="loading-spinner"></div>
+            <div id="submit-msg" style="margin-top: 15px; font-weight: bold; color: #38a169;"></div>
+            <div id="cumulative-stats" style="display: none; margin-top: 20px; text-align: left; background-color: #f7fafc; padding: 15px; border-radius: 10px; border: 2px dashed #cbd5e0;">
+                <h3 style="margin-top: 0; color: #2d3748; font-size: 18px; text-align: center;">📊 나의 누적 기록</h3>
+                <div style="text-align: center; margin: 15px 0; padding: 10px; background-color: #fff5f5; border-radius: 8px; font-size: 18px; color: #c53030; font-weight: bold;">
+                    ⏱️ 오늘 나의 총 연습 시간: <span id="server-today-time">계산 중...</span>
+                </div>
+                <ul id="cumulative-list" style="list-style: none; padding: 0; margin: 0; font-size: 16px; color: #4a5568;"></ul>
+            </div>
+            <button id="btn-reset-home" onclick="resetGame()" style="margin-top:20px; background-color:#718096; display:none;">처음으로 돌아가기</button>
+        </div>
+        <div id="footer">ⓒ 2026 청평초등학교 | 제작: 이재광 선생님</div>
+    </div>
+
+    <script>
+        // 선생님의 구글 스크립트 배포 URL
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjXn5XrebhRpc5C1imF0U6kDX-V_rFJxDIYqsuRX05TYDQIwA9n9o7bcagDlqz36ZB/exec";
+
+        const modules = {
+            "1단계_기본자리": [ "나라", "어린이", "어머니", "일", "날", "남", "말", "알림", "만남", "얼마", "언어", "멀리", "널리", "나이", "머리", "미리", "일일", "미안", "난민", "만일", "이리", "이만", "아마", "미아", "일만", "미만", "인민", "남미", "낭만", "엄마", "언니", "엉망", "잉어", "밀림", "나날이", "민란", "임란", "안마", "일인", "만인", "밀알", "알", "안", "암", "망", "미나리", "이마", "머나먼", "님", "임" ],
+            "2단계_왼손윗자리": [ "가방", "강아지", "건강", "거리", "기린", "기억", "길", "김밥", "감각", "감자", "갑자기", "걱정", "건전지", "바다", "바닥", "바람", "바지", "반지", "발가락", "발바닥", "방법", "비밀", "비빔밥", "다리", "단어", "단점", "달리기", "답장", "당장", "다짐", "마당", "마지막", "먼지", "자전거", "잔디", "잠바", "장갑", "장미", "전기", "전자", "정거장", "정답", "정리", "지각", "지갑", "지진", "직업", "진단", "집안", "사슴", "사랑", "사람", "사진", "수박" ],
+            "3단계_왼손쌍자음": [ "아빠", "뿌리", "오빠", "기쁘다", "바쁨", "나쁨", "가짜", "진짜", "짜장면", "찌개", "쪽지", "여우짓", "딸기", "땅콩", "떡볶이", "뜨겁다", "따뜻하다", "허리띠", "꼬마", "코끼리", "꼬리", "까치", "토끼", "어깨", "쓰레기", "씨앗", "썰매", "아가씨", "씻다", "글씨", "말싸움", "쑥쑥", "싹싹", "번쩍", "으뜸", "가끔"  ],
+            "4단계_왼손아랫자리": [ "기차", "치마", "커피", "피자", "파티", "타자", "타자기", "파리", "치타", "치킨", "판다", "피리", "피망", "타이어", "파마", "기타", "터치", "차이", "파이", "타인", "차단", "마차", "참치", "김치", "잔치", "천지", "천막", "천장", "철판", "철길", "친척", "침착", "키다리", "칸막이", "칼집", "버터", "바탕", "팀", "판단", "팔걸이", "파탄", "판자", "타당", "터미널", "철거", "처지", "탈피", "캄캄", "찰칵", "탄탄" ],
+            "5단계_가운데자리": [ "사자", "호랑이", "학교", "우유", "휴지", "소나무", "포도", "토마토", "피아노", "모자", "자동차", "수박", "거북이", "부모님", "구두", "호수", "목욕", "투표", "요리", "유리", "우산", "휴가", "쇼핑", "우주", "두부", "보석", "가수", "표범", "동물", "식물", "농부", "도로", "교실", "도시", "지도", "수도", "학용품", "미술", "수학", "국어", "도덕", "조사", "효도", "우정", "풍선", "동요", "군인", "눈물", "공룡", "장소" ],
+            "6단계_오른손윗자리": [ "고양이", "야구", "개구리", "병아리", "여우", "개미", "매미", "태양", "해바라기", "달력", "양말", "안경", "지우개", "베개", "양파", "편지", "동생", "가게", "세수", "새", "배", "해", "별", "노래", "모래", "대나무", "향기", "약국", "매일", "내일", "생각", "생일", "역사", "연필", "열매", "벌레", "제비", "수영", "방패", "약속", "체육", "겨울", "해녀", "새벽", "백조", "냄비", "네모", "세모", "벽돌", "배달", "얘기", "얘들아", "시계", "계단", "세계", "예의", "혜택", "폐지" ],
+            "7단계_오른손아랫자리": [ "가슴", "가을", "거름", "그늘", "그릇", "그림", "구름", "금요일", "다음", "드레스", "등산", "마음", "만들기", "믿음", "버스", "보름달", "스키", "슬픔", "시금치", "아름다움", "얼음", "여름", "음악", "이름", "즐거움", "치즈", "카드", "큰길", "튼튼", "하늘", "흐름", "흔적", "흑백", "텐트", "마스크", "사과,배", "우유,빵", "학교.", "공부.", "누구?", "어디?", "무엇?", "안녕?", "1/2", "3/4" ],
+            "8단계_숫자자리": [ "123", "456", "789", "10", "24", "50", "99", "1004", "2026", "8282", "1학년", "2학년", "3학년", "4학년", "5학년", "6학년", "1반", "2반", "1교시", "2교시", "100점", "1등", "10분", "20분", "60초", "10살", "11살", "100개", "1일", "2일", "1박2일" ],
+            "4학년_교과낱말": [ "자석", "철", "자석의 극", "N극", "S극", "자기력", "나침반", "고체", "액체", "기체", "얼음", "물", "수증기", "상태 변화", "얼기", "녹기", "부피", "무게", "증발", "끓음", "기포", "응결", "만", "다섯 자리 수", "십만", "백만", "천만", "억", "조", "뛰어 세기", "크기 비교", "곱셈", "나눗셈", "몫", "나머지", "어림셈", "인물", "관계", "흐름", "짐작", "질문", "성격", "역할", "도와주는 관계", "갈등하는 관계", "지도", "방위", "방위표", "기호", "범례", "축척", "등고선", "땅의 높낮이", "디지털 영상 지도", "행정구역", "위치", "면적", "인구", "지형", "기온", "강수량", "지리 정보", "통계" ],
+            "4학년_교과단문": [
+                "자석에서 철로 만든 물체가 가장 많이 붙는 부분을 자석의 극이라 합니다.",
+                "자석의 같은 극끼리 밀어 내거나 다른 극끼리 끌어당기는 성질을 자기력이라 합니다.",
+                "바늘이 자석으로 만들어져 있어 방향을 찾는 데 사용하는 도구를 나침반이라 합니다.",
+                "물이 얼음, 물, 수증기의 세 가지 상태로 서로 변하는 현상을 물의 상태 변화라 합니다.",
+                "물의 표면에서 액체인 물이 기체인 수증기로 변하는 현상을 증발이라 합니다.",
+                "물의 표면과 물속 모두에서 물이 수증기로 변하는 현상을 끓음이라 합니다.",
+                "공기 중의 수증기가 차가운 물체 표면에 닿아 액체인 물로 변하는 현상을 응결이라 합니다.",
+                "1000이 10개인 수를 만 또는 일만이라 합니다.",
+                "1000만이 10개인 수를 억 또는 일억이라 합니다.",
+                "1000억이 10개인 수를 조 또는 일조라 합니다.",
+                "실제 값을 계산하기 전 대략적인 값을 구하는 것을 어림셈이라 합니다.",
+                "위에서 내려다본 땅의 실제 모습을 일정한 약속에 따라 줄여서 나타낸 것을 지도라 합니다.",
+                "지도에서 방향의 위치를 나타내는 것을 방위라 합니다.",
+                "땅의 생김새나 건물을 지도에 간단히 나타낸 표시를 기호라 합니다.",
+                "지도에 쓰인 기호와 그 뜻을 풀이해 놓은 것을 범례라 합니다.",
+                "지도에서 실제 거리를 줄인 정도를 축척이라 합니다.",
+                "지도에서 높이가 같은 곳끼리 연결하여 이은 선을 등고선이라 합니다.",
+                "나라를 효율적으로 관리하려고 나눈 지역을 행정구역이라 합니다.",
+                "어떤 지역의 넓이를 면적, 사는 사람의 수를 인구라 합니다.",
+                "우리가 사는 땅의 생김새를 지형이라 합니다.",
+                "대기의 온도를 기온, 비나 눈 등으로 내린 물의 양을 강수량이라 합니다.",
+                "어떤 장소나 지역의 특성을 알려 주는 지식과 정보를 지리 정보라 합니다.",
+                "이야기에 나오는 인물과 인물 사이의 관계를 인물들의 관계라 합니다.",
+                "이야기가 시간이나 장소의 변화에 따라 진행되는 과정을 이야기의 흐름이라 합니다."
+            ],
+            "4학년_교과장문": [
+                "우리 나라는 서울특별시, 세종특별자치시, 부산광역시, 대구광역시, 울산광역시, 대전광역시, 광주광역시, 인천광역시, 경기도, 충청남도, 충청북도, 전라남도, 경상남도, 경상북도, 전북특별자치도, 제주특별자치도, 강원특별자치도로 이루어져 있는데, 이것이 넓은 범위의 행정구역이며, 흔히 이를 '광역자치단체'라고 부릅니다.",
+                "넓은 범위의 행정구역 안에는 시, 군, 구와 같은 좁은 범위의 행정구역이 포함되어 있습니다. 청평초등학교 주소에서 '경기도'는 넓은 범위의 행정구역에 해당하고, 그 안에 속한 '가평군'은 좁은 범위의 행정구역에 해당합니다. 좁은 범위의 행정구역을 '기초자치단체'라고 합니다.",
+                "가평군은 1읍 5면으로 이루어져 있는데, 1읍은 가평읍, 5면은 북면, 청평면, 상면, 조종면, 설악면입니다.",
+                "우리가 사는 지역의 지도를 보면 다양한 기호와 범례가 있습니다.",
+                "지도는 땅의 실제 모습을 일정한 약속에 따라 줄여서 나타낸 것입니다.",
+                "지도에서 높이가 같은 곳끼리 연결한 선을 등고선이라고 합니다.",
+                "등고선을 이용하면 뾰족한 산인지 완만한 평지인지 땅의 높낮이를 쉽게 알 수 있습니다.",
+                "과학 시간에는 자석의 재미있는 성질에 대해 배웁니다.",
+                "자석에서 철로 만든 물체가 가장 많이 붙는 부분을 자석의 극이라고 합니다.",
+                "자석에는 N극과 S극이 있으며, 쇳가루나 철을 끌어당기는 힘을 가지고 있습니다.",
+                "같은 극끼리는 서로 밀어내고, 다른 극끼리는 서로 끌어당기는 성질이 있습니다.",
+                "이러한 자석의 성질인 자기력을 이용하여 방향을 찾는 나침반을 만듭니다.",
+                "나침반의 바늘은 항상 북쪽과 남쪽을 가리키기 때문에 길을 잃었을 때 매우 유용합니다."
+            ],
+            "한자부수 1-2획(29자)": ["한일", "뚫을곤", "점주", "삐침별", "새을", "갈고리궐", "두이", "돼지해머리두",        "사람인", "어진사람인", "들입", "여덟팔", "멀경", "민갓머리멱", "이수", "안석궤", "위터진입구", "칼도", "힘력", "쌀포", "비수비", "터진입구방", "감출혜", "열십", "점복", "병부절", "기슭엄", "사사사", "또우"],
+            "한자부수 3획(31자)": ["입구", "큰입구국", "흙토", "선비사", "뒤져올치", "천천히걸을쇠", "저녁석", "큰대", "계집녀", "아들자", "갓머리면", "마디촌", "작을소", "절름발이왕", "주검시", "풀철", "뫼산", "개미허리천", "장인공", "몸기", "수건건", "방패간", "작을요", "엄호엄", "민책받침인", "밑스물입공", "주살익", "활궁", "터진가로왈", "터럭삼", "두인변척"],
+            "한자부수 4획(34자)": ["마음심", "창과", "지게호", "손수", "지탱할지", "둥글월문", "글월문", "말두", "날근", "모방", "이미기무", "날일", "가로왈", "달월", "나무목", "하품흠", "그칠지", "죽을사", "갖은둥글월문", "말무", "견줄비", "터럭모", "각씨씨", "기운기", "물수", "불화", "손톱조", "아비부", "점괘효", "장수장", "조각편", "어금니아", "소우", "개견"],
+            "한자부수 5획(23자)": ["검을현", "구슬옥", "오이과", "기와와", "달감", "날생", "쓸용", "밭전", "필필", "병질안역", "필발", "흰백", "가죽피", "그릇명", "눈목", "창모", "화살시", "돌석", "보일시", "발자국유", "벼화", "구멍혈", "설립"],
+            "한자부수 6획(29자)": ["대죽", "쌀미", "실사", "장군부", "그물망", "양양", "깃우", "늙을로", "말이을이", "쟁기뢰", "귀이", "오직율", "고기육", "신하신", "스스로자", "이를지", "절구구", "혀설", "어길천", "배주", "머무를간", "빛색", "풀초", "범호", "벌레충", "피혈", "다닐행", "옷의", "덮을아"],
+            "한자부수 7-8획(29자)": ["볼견", "뿔각", "말씀언", "골곡", "콩두", "돼지시", "갖은돼지시", "조개패", "붉을적", "달아날주", "발족", "몸신", "수레거", "매울신", "별진", "책받침착", "고을읍", "닭유", "분별할채", "마을리", "쇠금", "길장", "문문", "언덕부", "미칠이", "새추", "비우", "푸를청", "아닐비"],
+            "한자부수 9-17획(39자)": ["낯면", "가죽혁", "가죽위", "부추구", "소리음", "머리혈", "바람풍", "날비", "밥식", "머리수", "향기향", "말마", "뼈골", "높을고", "터럭발표", "싸울투", "술창", "솥력", "귀신귀", "고기어", "새조", "소금밭로", "사슴록", "보리맥", "삼마", "누를황", "기장서", "검을흑", "바느질할치", "맹꽁이맹", "솥정", "북고", "쥐서", "코비", "가지런할제", "이치", "용룡", "거북귀", "피리약"]
+        };
+
+        // ✨ 핵심 변수 및 HTML 요소들 세팅 (에러 방지)
+        let currentMode = 'basic';
+        let currentStudent = ""; let currentModuleName = ""; let words = []; let currentIndex = 0; let startTime = null; let isPlaying = false; let totalTypedChars = 0; let totalErrors = 0; let timerInterval; let currentGrade = ""; let currentClass = "";
+        let allStudentData = {};
+        let practiceChartInstance = null;
+
+        const inputEl = document.getElementById('user-input');
+        const containerEl = document.getElementById('word-container');
+        const guideEl = document.getElementById('guide-message');
+
+        // ✨ 페이지가 로드되면 명단과 랭킹을 가져옵니다.
+        window.addEventListener('load', function() {
+            loadMainRankings();
+            google.script.run.withSuccessHandler(function(data) {
+                allStudentData = data;
+                updateNameList();
+            }).getStudentData();
+        });
+
+        function updateNameList() {
+            const grade = document.getElementById('student-grade').value;
+            const className = document.getElementById('student-class').value;
+            const nameSelect = document.getElementById('student-name');
+            
+            nameSelect.innerHTML = '<option value="">이름 선택</option>';
+            
+            if (allStudentData[grade] && allStudentData[grade][className]) {
+                const names = allStudentData[grade][className];
+                names.sort().forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    nameSelect.appendChild(opt);
+                });
+            } else {
+                const opt = document.createElement('option');
+                opt.textContent = "명단 없음";
+                nameSelect.appendChild(opt);
+            }
+        }
+
+        function showScreen(screenId) { 
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active')); 
+            document.getElementById(screenId).classList.add('active'); 
+        }
+
+        function goToSetup(mode) {
+            currentMode = mode;
+            if(mode === 'basic') {
+                document.getElementById('setup-title').innerText = "⌨️ 기초 타자 연습 준비";
+                document.getElementById('module-select-basic').style.display = 'inline-block';
+                document.getElementById('module-select-subject').style.display = 'none';
+            } else {
+                document.getElementById('setup-title').innerText = "📚 학년별 교과 연습 준비";
+                document.getElementById('module-select-basic').style.display = 'none';
+                document.getElementById('module-select-subject').style.display = 'inline-block';
+            }
+            showScreen('screen-login');
+        }
+
+        function startModule() {
+            try {
+                const nameInputEl = document.getElementById('student-name');
+                const nameInput = nameInputEl.value.trim();
+                const errorDisplay = document.getElementById('start-error');
+                
+                if(!nameInput || nameInput === "이름 선택" || nameInput === "명단 없음") { 
+                    nameInputEl.style.borderColor = '#e53e3e'; nameInputEl.style.backgroundColor = '#fed7d7';
+                    errorDisplay.innerText = "이름을 선택해야 시작할 수 있습니다."; errorDisplay.style.display = 'block'; return; 
+                }
+                
+                nameInputEl.style.borderColor = '#cbd5e0'; nameInputEl.style.backgroundColor = 'white'; errorDisplay.style.display = 'none';
+                currentGrade = document.getElementById('student-grade').value; 
+                currentClass = document.getElementById('student-class').value; 
+                currentStudent = nameInput; 
+                
+                // 연습 화면에 이름 표시
+                document.getElementById('display-student-name').innerText = currentGrade + " " + currentClass + " " + currentStudent;
+
+                const selectId = currentMode === 'basic' ? 'module-select-basic' : 'module-select-subject';
+                const selectEl = document.getElementById(selectId); 
+                currentModuleName = selectEl.value;
+                document.getElementById('current-module-title').innerText = selectEl.options[selectEl.selectedIndex].text;
+                
+                let allWords = [...modules[currentModuleName]]; 
+                
+                const isLongText = currentModuleName.includes("장문");
+                const isSentenceMode = currentModuleName.includes("단문") || currentModuleName.includes("문장") || isLongText;
+
+                if (!isLongText) {
+                    for (let i = allWords.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [allWords[i], allWords[j]] = [allWords[j], allWords[i]]; }
+                }
+                
+                let playCount = 30;
+                if (isSentenceMode) playCount = 15;
+                if (isLongText) playCount = allWords.length;
+                
+                words = allWords.slice(0, playCount);
+                
+                showScreen('screen-game');
+                currentIndex = 0; totalTypedChars = 0; totalErrors = 0; inputEl.disabled = true; inputEl.value = '';
+                document.getElementById('wpm').innerText = 0; document.getElementById('accuracy').innerText = 100;
+                document.getElementById('submit-msg').innerHTML = ''; document.getElementById('btn-reset-home').style.display = 'none';
+                renderWords(); isPlaying = false; guideEl.innerText = "➡️ 시작하려면 엔터(Enter) 키를 누르세요"; guideEl.style.color = "#dd6b20";
+            } catch (e) {
+                document.getElementById('start-error').innerText = "오류가 발생했습니다: " + e.message; document.getElementById('start-error').style.display = 'block';
+            }
+        }
+
+        function renderWords() {
+            containerEl.innerHTML = ''; 
+            const isSentenceMode = currentModuleName.includes("단문") || currentModuleName.includes("문장") || currentModuleName.includes("장문");
+            const itemsPerPage = isSentenceMode ? 2 : 5; 
+            const startIndex = Math.floor(currentIndex / itemsPerPage) * itemsPerPage;
+            
+            for (let i = startIndex; i < startIndex + itemsPerPage; i++) {
+                if (i >= words.length) break;
+                const wordSpan = document.createElement('span'); wordSpan.className = 'word-box';
+                
+                if (isSentenceMode) wordSpan.style.fontSize = "15px";
+                
+                if (i < currentIndex) { wordSpan.classList.add('completed'); wordSpan.innerText = words[i]; } 
+                else if (i === currentIndex) {
+                    wordSpan.classList.add('current'); const targetText = words[i]; const inputText = inputEl.value; let displayHTML = '';
+                    for (let j = 0; j < targetText.length; j++) {
+                        if (j < inputText.length) { if (targetText[j] === inputText[j]) displayHTML += `<span class="correct">${targetText[j]}</span>`; else displayHTML += `<span class="incorrect">${targetText[j]}</span>`; } 
+                        else displayHTML += targetText[j];
+                    }
+                    wordSpan.innerHTML = displayHTML;
+                } else { wordSpan.innerText = words[i]; }
+                containerEl.appendChild(wordSpan);
+            }
+            document.getElementById('progress-text').innerText = `진행도: ${currentIndex} / ${words.length} ${isSentenceMode ? '문장' : '단어'}`;
+        }
+
+        function updateStats() {
+            if (!isPlaying) return; const currentTime = new Date().getTime(); const timeElapsed = (currentTime - startTime) / 1000 / 60; const currentInputLen = inputEl.value.length;
+            if (timeElapsed > 0) { const estimatedKeystrokes = (totalTypedChars + currentInputLen) * 2.5; document.getElementById('wpm').innerText = Math.floor(estimatedKeystrokes / timeElapsed); }
+            const totalAttempts = totalTypedChars + currentInputLen;
+            if(totalAttempts > 0) { let acc = Math.floor(((totalAttempts - totalErrors) / totalAttempts) * 100); if(acc < 0) acc = 0; document.getElementById('accuracy').innerText = acc; }
+        }
+
+        // ✨ 군더더기를 뺀 깔끔한 게임 시작 로직
+        function playGame() {
+            isPlaying = true; 
+            inputEl.disabled = false; 
+            inputEl.value = ''; 
+            inputEl.focus(); 
+            inputEl.placeholder = "여기에 입력하세요"; 
+            guideEl.innerText = ""; 
+            startTime = new Date().getTime(); 
+            if(timerInterval) clearInterval(timerInterval); 
+            timerInterval = setInterval(updateStats, 1000); 
+            renderWords();
+        }
+
+        function finishGame() {
+            isPlaying = false; clearInterval(timerInterval);
+            document.getElementById('res-name').innerText = currentGrade + " " + currentClass + " " + currentStudent;
+            document.getElementById('res-time').innerText = `${Math.floor((new Date().getTime() - startTime)/1000/60)}분 ${Math.floor((new Date().getTime() - startTime)/1000)%60}초`;
+            document.getElementById('res-wpm').innerText = document.getElementById('wpm').innerText;
+            document.getElementById('res-acc').innerText = document.getElementById('accuracy').innerText;
+            document.getElementById('btn-quick-submit').style.display = 'inline-block'; document.getElementById('btn-full-submit').style.display = 'inline-block';
+            document.getElementById('submit-msg').innerHTML = ''; document.getElementById('cumulative-stats').style.display = 'none'; document.getElementById('btn-reset-home').style.display = 'none';
+            showScreen('screen-result'); 
+        }
+
+        function trySubmitWord() { 
+            const targetText = words[currentIndex];
+            if (inputEl.value.trim() === targetText) { 
+                guideEl.innerText = ""; totalTypedChars += targetText.length; currentIndex++; inputEl.blur(); 
+                setTimeout(() => { inputEl.value = ''; inputEl.focus(); if (currentIndex >= words.length) finishGame(); else renderWords(); }, 10);
+            } else { totalErrors++; inputEl.style.borderColor = '#e53e3e'; setTimeout(() => inputEl.style.borderColor = '#3182ce', 300); }
+        }
+
+        // ✨ 이벤트 리스너
+        inputEl.addEventListener('input', function() { 
+            if (!isPlaying) return; const targetText = words[currentIndex];
+            if (inputEl.value.endsWith(' ')) { if (!targetText.startsWith(inputEl.value)) { inputEl.value = inputEl.value.trim(); trySubmitWord(); return; } } 
+            renderWords(); updateStats(); 
+        });
+
+        document.addEventListener('keydown', function(e) { 
+            if(!document.getElementById('screen-game').classList.contains('active')) return; 
+            if (e.key === 'Enter') { e.preventDefault(); if (!isPlaying) playGame(); else setTimeout(() => trySubmitWord(), 20); } 
+        });
+
+        function submitData(isQuick) {
+            const btnQuick = document.getElementById('btn-quick-submit'); const btnFull = document.getElementById('btn-full-submit'); const spinner = document.getElementById('loading-spinner'); const msg = document.getElementById('submit-msg'); const btnHome = document.getElementById('btn-reset-home');
+            btnQuick.style.display = 'none'; btnFull.style.display = 'none'; spinner.style.display = 'block'; 
+            msg.innerText = isQuick === 'true' ? "⚡ 서버에 기록을 안전하게 저장하는 중입니다..." : "서버에서 누적 기록과 랭킹을 불러오는 중입니다...";
+
+            const formData = new URLSearchParams();
+            formData.append('grade', currentGrade); formData.append('className', currentClass); formData.append('studentName', currentStudent);
+            formData.append('moduleName', currentModuleName); formData.append('playTime', document.getElementById('res-time').innerText);
+            formData.append('wpm', document.getElementById('res-wpm').innerText); formData.append('accuracy', document.getElementById('res-acc').innerText);
+            formData.append('quickSave', isQuick);
+
+            fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: formData, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+            .then(response => response.json()) 
+            .then(data => { 
+                spinner.style.display = 'none'; 
+                if (data.status === "quick_success") {
+                    msg.innerHTML = `<div style="padding: 20px; background-color: #f0fff4; border-radius: 10px; border: 2px solid #38a169; margin-top: 15px;"><div style="font-size: 22px; color: #276749; font-weight: bold; margin-bottom: 10px;">⚡ 연습 기록이 완료되었습니다!</div><div style="font-size: 18px; color: #4a5568; margin-bottom: 20px;">계속 타자 연습을 이어서 할까요?</div><div style="display: flex; gap: 15px; justify-content: center;"><button onclick="startModule()" style="background-color: #ed8936; padding: 10px 20px; font-size: 18px;">🔄 같은 단계 다시하기</button><button onclick="resetGame()" style="background-color: #718096; padding: 10px 20px; font-size: 18px;">🏠 메인 화면으로</button></div></div>`;
+                    return; 
+                }
+                msg.innerText = "✅ 제출 완료! 나의 기록을 확인하세요."; btnHome.style.display = 'inline-block';
+                if (data.todayTotalSeconds !== undefined) { document.getElementById('server-today-time').innerText = `${Math.floor(data.todayTotalSeconds/60)}분 ${data.todayTotalSeconds%60}초`; }
+                const personalData = data.personal; const listEl = document.getElementById('cumulative-list'); listEl.innerHTML = '';
+                
+                const moduleOrder = ["1단계_기본자리", "2단계_왼손윗자리", "3단계_왼손쌍자음", "4단계_왼손아랫자리", "5단계_가운데자리", "6단계_오른손윗자리", "7단계_오른손아랫자리", "8단계_숫자자리", "4학년_교과낱말", "4학년_교과단문", "4학년_교과장문"];
+                
+                moduleOrder.forEach(m => {
+                    if (personalData && personalData[m]) {
+                        const count = personalData[m].count; const avgWpm = Math.round(personalData[m].totalWpm / count);
+                        let levelBadge = count >= 10 ? (avgWpm >= 150 ? "🏆 1급" : (avgWpm >= 130 ? "🥈 2급" : (avgWpm >= 100 ? "🥉 3급" : ""))) : "";
+                        const li = document.createElement('li'); li.style.padding = '10px 0'; li.style.borderBottom = '1px solid #e2e8f0';
+                        li.innerHTML = `✅ <strong>${m.split('_')[1]||m}</strong> <span style="color:#ed8936; font-weight:bold;">${levelBadge}</span><br><span style="font-size:14px; color:#718096; margin-left:24px;">총 ${Math.floor(personalData[m].totalSeconds/60)}분 ${personalData[m].totalSeconds%60}초 (${count}회) | 평균 ${avgWpm}타 | 최고 ${personalData[m].bestWpm}타</span>`;
+                        listEl.appendChild(li);
+                    }
+                });
+                document.getElementById('cumulative-stats').style.display = personalData ? 'block' : 'none';
+            }).catch(e => { console.error(e); spinner.style.display = 'none'; msg.innerText = "❌ 오류 발생. 인터넷 연결을 확인하세요."; btnQuick.style.display = 'inline-block'; btnFull.style.display = 'inline-block'; });
+        }
+
+        function resetGame() { document.getElementById('cumulative-stats').style.display = 'none'; document.getElementById('btn-quick-submit').style.display = 'inline-block'; document.getElementById('btn-full-submit').style.display = 'inline-block'; document.getElementById('submit-msg').innerHTML = ''; document.getElementById('user-input').value = ''; showScreen('screen-gateway'); loadMainRankings(); }
+
+        function renderSpeedRanking(elementId, rankingData) { const list = document.getElementById(elementId); list.innerHTML = ''; if(rankingData && rankingData.length > 0) { rankingData.forEach((rank, idx) => { list.innerHTML += `<li>${["🥇","🥈","🥉","4️⃣","5️⃣"][idx]||"🏅"} ${rank.name} <span style="font-size:12px;color:#a0aec0;">(${rank.avgWpm}타)</span></li>`; }); } else { list.innerHTML = '<li>기록 없음</li>'; } }
+
+        function loadMainRankings() {
+            fetch(GOOGLE_SCRIPT_URL + "?action=getRankings").then(r => r.json()).then(data => {
+                const timeList = document.getElementById('main-time-ranking'); timeList.innerHTML = '';
+                if(data.timeRanking) data.timeRanking.forEach((rank, idx) => { timeList.innerHTML += `<li>${["🥇","🥈","🥉","4️⃣","5️⃣"][idx]||"🏅"} ${rank.name} <span style="font-size:12px;color:#a0aec0;">(${Math.floor(rank.totalSeconds/60)}분 ${rank.totalSeconds%60}초)</span></li>`; });
+                renderSpeedRanking('main-speed-ranking', data.speedRanking); 
+            }).catch(e => console.error("랭킹 로딩 실패", e));
+        }
+        // 1. 페이지가 로딩되면 즉시 실행
+  document.addEventListener("DOMContentLoaded", function() {
+    // Code.gs의 getDashboardStats 함수를 실행하고, 성공하면 updateHallOfFame 함수로 넘김
+    google.script.run
+      .withSuccessHandler(updateHallOfFame)
+      .withFailureHandler(function(error) {
+        console.error("데이터 로딩 실패:", error);
+        document.getElementById("list-1급").innerText = "오류가 발생했습니다.";
+      })
+      .getDashboardStats();
+  });
+
+  // 2. 전달받은 데이터로 화면 업데이트 (중복 완벽 차단)
+  function updateHallOfFame(data) {
+    // 💡 이중 안전장치: 화면에 이미 출력된 이름을 기억하는 저장소
+    const displayedStudents = new Set();
+    const levels = ["1급", "2급", "3급"];
+    
+    levels.forEach(function(level) {
+      const listElement = document.getElementById("list-" + level);
+      const rawStudents = data.studentLists[level] || [];
+      
+      // 💡 중복 제거 로직: 1급부터 순서대로 검사하며 이미 이름이 나왔다면 제외시킴
+      const uniqueStudents = rawStudents.filter(function(name) {
+        if (displayedStudents.has(name)) {
+          return false; // 이미 명단에 있으면 버림
+        } else {
+          displayedStudents.add(name); // 처음 보는 이름이면 저장소에 추가하고
+          return true;                 // 명단에 포함시킴
+        }
+      });
+
+      // 3. 화면에 이름 출력 (가나다순 정렬 후 쉼표로 연결)
+      if (uniqueStudents.length > 0) {
+        uniqueStudents.sort(); // 가나다순 깔끔하게 정렬
+        listElement.innerHTML = uniqueStudents.join(", ");
+      } else {
+        listElement.innerHTML = "<span style='color: #aaa; font-weight: normal;'>아직 없습니다. 도전!</span>";
+      }
+    });
+  }
+    </script>
+</body>
+</html>

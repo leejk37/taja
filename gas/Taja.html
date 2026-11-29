@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청평초 타자 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b2d42; --sub:#6c7293; --line:#ece9f7; --card:#fff;
+    --blue:#4f7cff; --blue-soft:#eaf0ff; --green:#22b07d; --green-soft:#e3f8ef;
+    --red:#ff5c7a; --red-soft:#ffe8ee; --amber:#ff9f1c; --amber-soft:#fff3e0;
+    --pink:#ff6fb5; --purple:#8b5cf6; --yellow:#ffd23f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:'Gowun Dodum','Pretendard','Malgun Gothic',sans-serif;
+       background:radial-gradient(circle at 10% 0%,#fff1c9 0,transparent 35%),radial-gradient(circle at 95% 10%,#ffd6ec 0,transparent 30%),
+                  radial-gradient(circle at 80% 100%,#d9ecff 0,transparent 40%),#f7f5ff;min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  .jua,h1,h2,h3,.stage .nm,.tabs button,.target,.stat .v,.verdict,.btn,.hello,.game-head .title{font-family:'Jua','Malgun Gothic',sans-serif;font-weight:400}
+  .wrap{max-width:1100px;margin:0 auto;padding:22px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .top h1{font-size:34px;margin:0;display:flex;align-items:center;gap:10px}
+  .top h1 .mascot{display:inline-block;font-size:40px;animation:bob 2.4s ease-in-out infinite}
+  .top h1 .t1{color:#4f7cff}.top h1 .t2{color:#ff6fb5}.top h1 .t3{color:#ff9f1c}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+  .links{display:flex;gap:8px;flex-wrap:wrap}
+  .links button{border:none;background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--sub);box-shadow:0 3px 0 #e6e1f7}
+  .links button:hover{transform:translateY(-1px);color:var(--ink)}
+  .card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 8px 24px rgba(108,92,231,.08)}
+  .screen{display:none}.screen.on{display:block;animation:pop .25s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ── 홈 ── */
+  .home{display:grid;grid-template-columns:1fr 310px;gap:18px}
+  .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .who select{font-size:18px;padding:10px 12px;border:2.5px solid #e4defa;border-radius:14px;background:#fff;font-family:inherit;color:var(--ink)}
+  .who select:focus{outline:none;border-color:var(--purple)}
+  .who .hello{margin-left:auto;font-size:22px;color:var(--purple)}
+  .warn{color:var(--red);font-weight:700;font-size:14px;min-height:20px;margin-top:6px}
+  .quest{display:flex;align-items:center;gap:12px;margin-top:6px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#fff6d8,#ffe9f4)}
+  .quest .q-title{font-family:'Jua';font-size:18px;white-space:nowrap}
+  .quest .stars{display:flex;gap:4px;flex-wrap:wrap;font-size:22px;letter-spacing:1px}
+  .quest .stars span{filter:grayscale(1);opacity:.35;transition:.3s}
+  .quest .stars span.on{filter:none;opacity:1;animation:twinkle 1.6s ease-in-out infinite}
+  .quest .q-count{margin-left:auto;font-family:'Jua';font-size:20px;color:var(--amber)}
+  @keyframes twinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  .tabs{display:flex;gap:8px;margin:16px 0 14px}
+  .tabs button{border:none;background:#f1eefc;color:var(--sub);padding:10px 20px;border-radius:999px;font-size:18px}
+  .tabs button.on{background:linear-gradient(90deg,#8b5cf6,#ff6fb5);color:#fff;box-shadow:0 4px 0 #d9c9ff}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stage{--c:#4f7cff;position:relative;border:none;background:#fff;border-radius:20px;padding:14px 14px 12px;text-align:left;
+         box-shadow:0 5px 0 color-mix(in srgb,var(--c) 35%,white),0 0 0 2.5px color-mix(in srgb,var(--c) 30%,white) inset;transition:transform .15s}
+  .stage:hover{transform:translateY(-4px) rotate(-1deg)}
+  .stage:active{transform:translateY(2px)}
+  .stage .ico{font-size:34px;line-height:1;display:block;margin-bottom:6px}
+  .stage:hover .ico{animation:wiggle .4s ease-in-out}
+  @keyframes wiggle{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  .stage .no{font-size:12px;font-weight:700;color:var(--c)}
+  .stage .nm{font-size:19px;margin:2px 0}
+  .stage .ky{font-size:13px;color:var(--sub);letter-spacing:1px}
+  .stage .pass{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:99px;padding:3px 9px;box-shadow:0 2px 0 #1a8a62}
+  .stage.passed{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--c) 10%,white))}
+  /* ── 영어 교과서 탭: 단원 카드 + 낱말/문장 버튼 ── */
+  .en-grade{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub)}
+  .en-grade button{border:none;background:#f1eefc;color:var(--sub);padding:6px 16px;border-radius:999px;font-family:'Jua';font-size:16px}
+  .en-grade button.on{background:var(--blue);color:#fff}
+  .stage.en{cursor:default}
+  .stage.en:hover{transform:none}
+  .en-btns{display:flex;gap:6px;margin-top:8px}
+  .en-btns button{flex:1;border:none;border-radius:12px;padding:7px 4px;font-family:'Jua';font-size:14px;white-space:nowrap;color:#fff;background:var(--c);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 60%,black)}
+  .en-btns button:active{transform:translateY(2px);box-shadow:none}
+  .en-btns button.ok::after{content:" ⭐"}
+  .side h3{font-size:19px;margin:0 0 10px}
+  .side .fame{background:linear-gradient(160deg,#fff8e1,#fff)}
+  .fame-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:2px dashed #f3ead0;font-size:14px}
+  .fame-row:first-of-type{border-top:none}
+  .fame-row b{white-space:nowrap;min-width:56px;font-family:'Jua';font-weight:400;font-size:16px}
+  .fame-row .names{color:var(--sub);line-height:1.55}
+  .fame-dots{display:flex;gap:6px;margin:-4px 0 6px}
+  .fame-dots i{width:9px;height:9px;border-radius:50%;background:#eadfb8;cursor:pointer}
+  .fame-dots i.on{background:#ff9f1c;width:20px;border-radius:99px}
+  #fame{animation:pop .3s ease-out}
+  .rank{list-style:none;margin:0;padding:0;font-size:14px}
+  .rank li{display:flex;justify-content:space-between;padding:7px 10px;border-radius:12px;margin-bottom:4px;background:#f8f6ff}
+  .rank li:nth-child(1){background:#fff4cc}.rank li:nth-child(2){background:#eef1f6}.rank li:nth-child(3){background:#ffe9dc}
+  .rank small{color:var(--sub)}
+  .side .card+.card{margin-top:14px}
+
+  /* ── 연습 ── */
+  .game-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .game-head .title{font-size:24px;color:var(--purple)}
+  .game-head .name{color:var(--sub)}
+  .game-head .quit{margin-left:auto;border:none;background:#f1eefc;border-radius:999px;padding:8px 14px;color:var(--sub)}
+  .bar{height:14px;background:#f1eefc;border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff6fb5,#ff9f1c,#ffd23f,#22b07d,#4f7cff,#8b5cf6);background-size:300% 100%;animation:flow 4s linear infinite;transition:width .25s}
+  @keyframes flow{to{background-position:300% 0}}
+  .stage-area{padding:30px 20px 24px;text-align:center}
+  .target{font-size:56px;letter-spacing:3px;min-height:72px;word-break:keep-all;line-height:1.3}
+  .target.sentence{font-size:30px;letter-spacing:0}
+  .target .ok{color:var(--green)}
+  .target .ng{color:var(--red);background:var(--red-soft);border-radius:6px}
+  .target .rest{color:#b9b5d6}
+  .hanja{font-family:'Noto Serif KR','Batang',serif;font-size:72px;color:#5b3fd6;line-height:1.1}
+  .en-mean{font-size:26px;color:#8b5cf6;min-height:0;margin-bottom:6px;word-break:keep-all}
+  .en-mean.sentence{font-size:19px;color:#9a96b8}
+  .en-grade .sep{margin-left:14px}
+  .stage.en.mix{background:linear-gradient(160deg,#fff,#f3efff)}
+  .goal{display:inline-block;margin-top:10px;font-size:14px;color:#8a5a00;background:#fff3c9;border-radius:99px;padding:5px 14px}
+  .next{margin-top:12px;color:#b9b5d6;font-size:19px;min-height:26px}
+  #typing{display:block;margin:22px auto 0;width:min(620px,100%);font-size:28px;padding:16px;border:3px solid #e4defa;border-radius:18px;text-align:center;outline:none;font-family:inherit;box-shadow:0 5px 0 #ece6ff}
+  #typing:focus{border-color:var(--purple)}
+  #typing.shake{animation:shake .25s;border-color:var(--red)}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .hint{margin-top:12px;color:var(--sub);font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  .stat{border-radius:18px;padding:12px;text-align:center;background:#f4f7ff}
+  .stat:nth-child(2){background:#fff1f6}.stat:nth-child(3){background:#fff8e6}.stat:nth-child(4){background:#effbf5}
+  .stat .k{font-size:13px;color:var(--sub)}
+  .stat .v{font-size:34px;margin-top:2px}
+  .stat .v small{font-size:15px;color:var(--sub)}
+  .stat .v.met{color:var(--green);animation:twinkle 1s ease-in-out infinite}
+
+  /* ── 결과 ── */
+  .result{text-align:center;padding:30px 20px;position:relative;overflow:hidden}
+  .result h2{margin:0 0 6px;font-size:34px}
+  .verdict{display:inline-block;margin:14px 0 4px;padding:12px 28px;border-radius:999px;font-size:28px}
+  .verdict.ok{background:linear-gradient(90deg,#22b07d,#4fd1a5);color:#fff;box-shadow:0 5px 0 #17845e;animation:twinkle 1.2s ease-in-out 3}
+  .verdict.no{background:var(--amber-soft);color:#c46b00}
+  .result .stats{max-width:660px;margin:20px auto}
+  .mine{max-width:660px;margin:0 auto;background:#f4f1ff;border-radius:18px;padding:14px;font-size:15px;line-height:1.7;min-height:52px}
+  .actions{display:flex;gap:12px;justify-content:center;margin-top:22px}
+  .btn{border:none;border-radius:999px;padding:13px 26px;font-size:20px;color:#fff;background:linear-gradient(90deg,#4f7cff,#8b5cf6);box-shadow:0 5px 0 #3b4fc4}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3b4fc4}
+  .btn.gray{background:#b7b3cf;box-shadow:0 5px 0 #8f8aae}
+  .confetti{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.2s ease-in forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(520px) rotate(720deg);opacity:0}}
+  .foot{text-align:center;color:#a9a5c6;font-size:12px;margin-top:22px}
+  @media (max-width:880px){.home{grid-template-columns:1fr}.stages{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><span class="mascot">⌨️</span><span class="t1">청평초</span> <span class="t2">타자</span> <span class="t3">놀이터</span></h1>
+    <div class="links">
+      <button data-go="time">⏱️ 어제 연습시간</button>
+      <button data-go="teacher">👨‍🏫 교사 대시보드</button>
+      <button data-go="live">📡 실시간 현황판</button>
+    </div>
+  </div>
+
+  <!-- ① 홈: 이름 고르기 + 단계 고르기 -->
+  <section id="s-home" class="screen on">
+    <div class="home">
+      <div class="card">
+        <div class="who">
+          <select id="sel-grade"></select>
+          <select id="sel-class"></select>
+          <select id="sel-name"><option value="">명단 불러오는 중…</option></select>
+          <span class="hello" id="hello"></span>
+        </div>
+        <div class="warn" id="warn"></div>
+        <div class="quest" id="quest"><span class="q-title">🏆 기초 8단계 정복</span><span class="stars" id="stars"></span><span class="q-count" id="q-count">0 / 8</span></div>
+        <div class="tabs">
+          <button class="on" data-tab="basic">🐣 기초 자리 연습</button>
+          <button data-tab="subject">📚 교과 연습</button>
+          <button data-tab="english">🔤 영어 교과서</button>
+        </div>
+        <div class="stages" id="stage-list"></div>
+      </div>
+      <div class="side">
+        <div class="card fame">
+          <h3 id="fame-title">🏆 명예의 전당</h3>
+          <div class="fame-dots" id="fame-dots"></div>
+          <div id="fame"><span style="color:var(--sub)">불러오는 중…</span></div>
+        </div>
+        <div class="card">
+          <h3>⏰ 이번 달 연습시간 TOP 5</h3>
+          <ol class="rank" id="rank-time"><li>불러오는 중…</li></ol>
+        </div>
+        <div class="card">
+          <h3>⭐ 이번 달 통과한 단계 수 TOP 5</h3>
+          <ol class="rank" id="rank-speed"><li>불러오는 중…</li></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 연습 -->
+  <section id="s-game" class="screen">
+    <div class="card">
+      <div class="game-head">
+        <span class="title" id="g-title"></span>
+        <span class="name" id="g-name"></span>
+        <button class="quit" id="btn-quit">그만하기 (Esc)</button>
+      </div>
+      <div class="bar"><i id="g-bar"></i></div>
+      <div class="stage-area">
+        <div class="hanja" id="g-hanja"></div>
+        <div class="en-mean" id="g-mean"></div>
+        <div class="target" id="g-target"></div>
+        <div class="next" id="g-next"></div>
+        <input id="typing" autocomplete="off" spellcheck="false" placeholder="여기에 입력하세요">
+        <div class="hint" id="g-hint">입력을 시작하면 시간이 흐릅니다 · 다 쓰면 Enter</div>
+        <div class="goal" id="g-goal"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">타수 (1분)</div><div class="v" id="v-wpm-box"><span id="v-wpm">0</span></div></div>
+        <div class="stat"><div class="k">정확도</div><div class="v" id="v-acc-box"><span id="v-acc">100</span><small>%</small></div></div>
+        <div class="stat"><div class="k">진행</div><div class="v"><span id="v-prog">0</span><small id="v-total">/0</small></div></div>
+        <div class="stat"><div class="k">시간</div><div class="v" id="v-time">0:00</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 결과 -->
+  <section id="s-result" class="screen">
+    <div class="card result">
+      <h2>🏁 한 판 끝!</h2>
+      <div style="color:var(--sub)" id="r-title"></div>
+      <div class="verdict" id="r-verdict"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">타수</div><div class="v" id="r-wpm">0</div></div>
+        <div class="stat"><div class="k">정확도</div><div class="v"><span id="r-acc">0</span><small>%</small></div></div>
+        <div class="stat"><div class="k">점수 (타수×정확도)</div><div class="v" id="r-score">0</div></div>
+        <div class="stat"><div class="k">걸린 시간</div><div class="v" id="r-time">0:00</div></div>
+      </div>
+      <div class="mine" id="r-mine">기록을 저장하는 중입니다…</div>
+      <div class="actions">
+        <button class="btn" id="btn-again">🔄 다시 하기 (Enter)</button>
+        <button class="btn gray" id="btn-home">🏠 다른 단계</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">ⓒ 2026 청평초등학교 · 제작 이재광 선생님</div>
+</div>
+
+<script>
+// 화면 오류가 나면 이름 칸 아래에 빨간 글씨로 보여 줌 (문제 찾기용)
+window.onerror = (m, s, l, c) => { const w = document.getElementById("warn"); if (w) w.textContent = "⚠️ 오류: " + m + " (" + l + ":" + c + ")"; };
+</script>
+<script>
+(() => {   // 모든 코드를 이 안에 가둬서 Apps Script가 넣는 다른 코드와 이름이 겹치지 않게 함
+/* =====================================================================
+   1. 설정
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDHF-83G5LFIIv1LKCV--hv1KdouVpW5tA",
+  authDomain: "taja-live.firebaseapp.com",
+  databaseURL: "https://taja-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "taja-live",
+  storageBucket: "taja-live.firebasestorage.app",
+  messagingSenderId: "423772479356",
+  appId: "1:423772479356:web:b79b792af5eb12b14ecef9"
+};
+const FB_VER = "13.4.0";
+const GRADES = ["1학년","2학년","3학년","4학년","5학년","6학년"];
+const CLASSES = ["해반","달반"];
+const WORDS_PER_ROUND = 30;      // 낱말 단계 한 판 문제 수
+const SENTENCES_PER_ROUND = 15;  // 문장 단계 한 판 문제 수
+
+/* 통과 기준: 정확도 90% 이상 + 한글 150타 / 영어 100타 이상 */
+const PASS_ACC = 90, PASS_WPM_KO = 150, PASS_WPM_EN = 100;
+const goalOf = key => /영어/.test(key) ? PASS_WPM_EN : PASS_WPM_KO;
+const isPass = (key, wpm, acc) => wpm >= goalOf(key) && acc >= PASS_ACC;
+let PASSED = {};   // 이 학생이 통과한 적 있는 단계 {단계: true}
+
+/* 한자부수 214자: 훈음 → 한자 (한자부수 연습 때 낱말 위에 크게 보여 줌) */
+const BUSU = {
+    "한일":"一","뚫을곤":"丨","점주":"丶","삐침별":"丿","새을":"乙","갈고리궐":"亅","두이":"二","돼지해머리두":"亠",
+    "사람인":"人","어진사람인":"儿","들입":"入","여덟팔":"八","멀경":"冂","민갓머리멱":"冖","이수":"冫","안석궤":"几",
+    "위터진입구":"凵","칼도":"刀","힘력":"力","쌀포":"勹","비수비":"匕","터진입구방":"匚","감출혜":"匸","열십":"十",
+    "점복":"卜","병부절":"卩","기슭엄":"厂","사사사":"厶","또우":"又",
+    "입구":"口","큰입구국":"囗","흙토":"土","선비사":"士","뒤져올치":"夂","천천히걸을쇠":"夊","저녁석":"夕","큰대":"大",
+    "계집녀":"女","아들자":"子","갓머리면":"宀","마디촌":"寸","작을소":"小","절름발이왕":"尢","주검시":"尸","풀철":"屮",
+    "뫼산":"山","개미허리천":"巛","장인공":"工","몸기":"己","수건건":"巾","방패간":"干","작을요":"幺","엄호엄":"广",
+    "민책받침인":"廴","밑스물입공":"廾","주살익":"弋","활궁":"弓","터진가로왈":"彐","터럭삼":"彡","두인변척":"彳",
+    "마음심":"心","창과":"戈","지게호":"戶","손수":"手","지탱할지":"支","둥글월문":"攴","글월문":"文","말두":"斗",
+    "날근":"斤","모방":"方","이미기무":"无","날일":"日","가로왈":"曰","달월":"月","나무목":"木","하품흠":"欠",
+    "그칠지":"止","죽을사":"歹","갖은둥글월문":"殳","말무":"毋","견줄비":"比","터럭모":"毛","각씨씨":"氏","기운기":"气",
+    "물수":"水","불화":"火","손톱조":"爪","아비부":"父","점괘효":"爻","장수장":"爿","조각편":"片","어금니아":"牙",
+    "소우":"牛","개견":"犬",
+    "검을현":"玄","구슬옥":"玉","오이과":"瓜","기와와":"瓦","달감":"甘","날생":"生","쓸용":"用","밭전":"田",
+    "필필":"疋","병질안역":"疒","필발":"癶","흰백":"白","가죽피":"皮","그릇명":"皿","눈목":"目","창모":"矛",
+    "화살시":"矢","돌석":"石","보일시":"示","발자국유":"禸","벼화":"禾","구멍혈":"穴","설립":"立",
+    "대죽":"竹","쌀미":"米","실사":"糸","장군부":"缶","그물망":"网","양양":"羊","깃우":"羽","늙을로":"老",
+    "말이을이":"而","쟁기뢰":"耒","귀이":"耳","오직율":"聿","고기육":"肉","신하신":"臣","스스로자":"自","이를지":"至",
+    "절구구":"臼","혀설":"舌","어길천":"舛","배주":"舟","머무를간":"艮","빛색":"色","풀초":"艸","범호":"虍",
+    "벌레충":"虫","피혈":"血","다닐행":"行","옷의":"衣","덮을아":"襾",
+    "볼견":"見","뿔각":"角","말씀언":"言","골곡":"谷","콩두":"豆","돼지시":"豕","갖은돼지시":"豸","조개패":"貝",
+    "붉을적":"赤","달아날주":"走","발족":"足","몸신":"身","수레거":"車","매울신":"辛","별진":"辰","책받침착":"辵",
+    "고을읍":"邑","닭유":"酉","분별할채":"釆","마을리":"里","쇠금":"金","길장":"長","문문":"門","언덕부":"阜",
+    "미칠이":"隶","새추":"隹","비우":"雨","푸를청":"靑","아닐비":"非",
+    "낯면":"面","가죽혁":"革","가죽위":"韋","부추구":"韭","소리음":"音","머리혈":"頁","바람풍":"風","날비":"飛",
+    "밥식":"食","머리수":"首","향기향":"香","말마":"馬","뼈골":"骨","높을고":"高","터럭발표":"髟","싸울투":"鬥",
+    "술창":"鬯","솥력":"鬲","귀신귀":"鬼","고기어":"魚","새조":"鳥","소금밭로":"鹵","사슴록":"鹿","보리맥":"麥",
+    "삼마":"麻","누를황":"黃","기장서":"黍","검을흑":"黑","바느질할치":"黹","맹꽁이맹":"黽","솥정":"鼎","북고":"鼓",
+    "쥐서":"鼠","코비":"鼻","가지런할제":"齊","이치":"齒","용룡":"龍","거북귀":"龜","피리약":"龠"
+  };
+
+/* 기초 8단계 (시트에 저장되는 이름은 key 그대로) */
+const BASIC = [
+  {key:"1단계_기본자리",     ico:"🐣", name:"기본자리",     keys:"ㅁㄴㅇㄹ ㅓㅏㅣ"},
+  {key:"2단계_왼손윗자리", ico:"🐥",   name:"왼손 윗자리",  keys:"ㅂㅈㄷㄱㅅ"},
+  {key:"3단계_왼손쌍자음", ico:"🐰",   name:"왼손 쌍자음",  keys:"ㅃㅉㄸㄲㅆ"},
+  {key:"4단계_왼손아랫자리", ico:"🦊", name:"왼손 아랫자리", keys:"ㅋㅌㅊㅍ"},
+  {key:"5단계_가운데자리", ico:"🐼",   name:"가운데 자리",  keys:"ㅎㅠ ㅛㅗㅜ"},
+  {key:"6단계_오른손윗자리", ico:"🦁", name:"오른손 윗자리", keys:"ㅕㅑㅐㅔㅒㅖ"},
+  {key:"7단계_오른손아랫자리", ico:"🐯",name:"오른손 아랫자리",keys:"ㅡ , . / ?"},
+  {key:"8단계_숫자자리", ico:"🐲",     name:"숫자 자리",    keys:"1 ~ 0"}
+];
+const SUBJECT = [
+  {key:"4학년_국어낱말",   name:"국어 개념어", keys:"✏️ 국어 58개"},
+  {key:"4학년_수학낱말",   name:"수학 개념어", keys:"📐 수학 68개"},
+  {key:"4학년_사회낱말",   name:"사회 개념어", keys:"🗺️ 사회 53개"},
+  {key:"4학년_과학낱말",   name:"과학 개념어", keys:"🔬 과학 57개"},
+  {key:"4학년_국어문장",   name:"국어 개념어 문장", keys:"✏️ 국어 문장"},
+  {key:"4학년_수학문장",   name:"수학 개념어 문장", keys:"📐 수학 문장"},
+  {key:"4학년_사회문장",   name:"사회 개념어 문장", keys:"🗺️ 사회 문장"},
+  {key:"4학년_과학문장",   name:"과학 개념어 문장", keys:"🔬 과학 문장"},
+  {key:"5학년_받아쓰기문장01급", name:"받아쓰기 1급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장02급", name:"받아쓰기 2급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장03급", name:"받아쓰기 3급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장04급", name:"받아쓰기 4급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장05급", name:"받아쓰기 5급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장06급", name:"받아쓰기 6급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장07급", name:"받아쓰기 7급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장08급", name:"받아쓰기 8급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장09급", name:"받아쓰기 9급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장10급", name:"받아쓰기 10급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장11급", name:"받아쓰기 11급", keys:"📝 10문장"},
+  {key:"5학년_받아쓰기문장12급", name:"받아쓰기 12급", keys:"📝 10문장"},
+  {key:"한자부수 1-2획(29자)", name:"한자부수 1-2획", keys:"📜 29자"},
+  {key:"한자부수 3획(31자)",   name:"한자부수 3획",   keys:"📜 31자"},
+  {key:"한자부수 4획(34자)",   name:"한자부수 4획",   keys:"📜 34자"},
+  {key:"한자부수 5획(23자)",   name:"한자부수 5획",   keys:"📜 23자"},
+  {key:"한자부수 6획(29자)",   name:"한자부수 6획",   keys:"📜 29자"},
+  {key:"한자부수 7-8획(29자)", name:"한자부수 7-8획", keys:"📜 29자"},
+  {key:"한자부수 9-17획(39자)",name:"한자부수 9-17획",keys:"📜 39자"}
+];
+
+/* 연습 낱말·문장 */
+const MODULES = {
+            "1단계_기본자리": [ "나라", "어린이", "어머니", "일", "날", "남", "말", "알림", "만남", "얼마", "언어", "멀리", "널리", "나이", "머리", "미리", "일일", "미안", "난민", "만일", "이리", "이만", "아마", "미아", "일만", "미만", "인민", "남미", "낭만", "엄마", "언니", "엉망", "잉어", "밀림", "나날이", "민란", "임란", "안마", "일인", "만인", "밀알", "알", "안", "암", "망", "미나리", "이마", "머나먼", "님", "임" ],
+            "2단계_왼손윗자리": [ "가방", "강아지", "건강", "거리", "기린", "기억", "길", "김밥", "감각", "감자", "갑자기", "걱정", "건전지", "바다", "바닥", "바람", "바지", "반지", "발가락", "발바닥", "방법", "비밀", "비빔밥", "다리", "단어", "단점", "달리기", "답장", "당장", "다짐", "마당", "마지막", "먼지", "자전거", "잔디", "잠바", "장갑", "장미", "전기", "전자", "정거장", "정답", "정리", "지각", "지갑", "지진", "직업", "진단", "집안", "사슴", "사랑", "사람", "사진", "수박" ],
+            "3단계_왼손쌍자음": [ "아빠", "뿌리", "오빠", "기쁘다", "바쁨", "나쁨", "가짜", "진짜", "짜장면", "찌개", "쪽지", "여우짓", "딸기", "땅콩", "떡볶이", "뜨겁다", "따뜻하다", "허리띠", "꼬마", "코끼리", "꼬리", "까치", "토끼", "어깨", "쓰레기", "씨앗", "썰매", "아가씨", "씻다", "글씨", "말싸움", "쑥쑥", "싹싹", "번쩍", "으뜸", "가끔"  ],
+            "4단계_왼손아랫자리": [ "기차", "치마", "커피", "피자", "파티", "타자", "타자기", "파리", "치타", "치킨", "판다", "피리", "피망", "타이어", "파마", "기타", "터치", "차이", "파이", "타인", "차단", "마차", "참치", "김치", "잔치", "천지", "천막", "천장", "철판", "철길", "친척", "침착", "키다리", "칸막이", "칼집", "버터", "바탕", "팀", "판단", "팔걸이", "파탄", "판자", "타당", "터미널", "철거", "처지", "탈피", "캄캄", "찰칵", "탄탄" ],
+            "5단계_가운데자리": [ "사자", "호랑이", "학교", "우유", "휴지", "소나무", "포도", "토마토", "피아노", "모자", "자동차", "수박", "거북이", "부모님", "구두", "호수", "목욕", "투표", "요리", "유리", "우산", "휴가", "쇼핑", "우주", "두부", "보석", "가수", "표범", "동물", "식물", "농부", "도로", "교실", "도시", "지도", "수도", "학용품", "미술", "수학", "국어", "도덕", "조사", "효도", "우정", "풍선", "동요", "군인", "눈물", "공룡", "장소" ],
+            "6단계_오른손윗자리": [ "고양이", "야구", "개구리", "병아리", "여우", "개미", "매미", "태양", "해바라기", "달력", "양말", "안경", "지우개", "베개", "양파", "편지", "동생", "가게", "세수", "새", "배", "해", "별", "노래", "모래", "대나무", "향기", "약국", "매일", "내일", "생각", "생일", "역사", "연필", "열매", "벌레", "제비", "수영", "방패", "약속", "체육", "겨울", "해녀", "새벽", "백조", "냄비", "네모", "세모", "벽돌", "배달", "얘기", "얘들아", "시계", "계단", "세계", "예의", "혜택", "폐지" ],
+            "7단계_오른손아랫자리": [ "가슴", "가을", "거름", "그늘", "그릇", "그림", "구름", "금요일", "다음", "드레스", "등산", "마음", "만들기", "믿음", "버스", "보름달", "스키", "슬픔", "시금치", "아름다움", "얼음", "여름", "음악", "이름", "즐거움", "치즈", "카드", "큰길", "튼튼", "하늘", "흐름", "흔적", "흑백", "텐트", "마스크", "사과,배", "우유,빵", "학교.", "공부.", "누구?", "어디?", "무엇?", "안녕?", "1/2", "3/4" ],
+            "8단계_숫자자리": [ "123", "456", "789", "10", "24", "50", "99", "1004", "2026", "8282", "1학년", "2학년", "3학년", "4학년", "5학년", "6학년", "1반", "2반", "1교시", "2교시", "100점", "1등", "10분", "20분", "60초", "10살", "11살", "100개", "1일", "2일", "1박2일" ],
+            "4학년_교과낱말": [ "인물", "사건", "배경", "이야기의 흐름", "인물의 마음", "성격", "감각적 표현", "흉내 내는 말", "비유하는 표현", "시", "연", "행", "말하는 이", "장면", "중심 문장", "뒷받침 문장", "문단", "중심 생각", "요약", "사실", "의견", "주장", "근거", "제안하는 글", "의견을 나타내는 글", "마음을 전하는 글", "설명하는 글", "독서 감상문", "독서 토의", "글의 종류", "원인과 결과", "짐작", "토의", "토의 주제", "회의", "회의 절차", "사회자", "기록자", "발표", "자료", "경청", "공감", "표정과 몸짓", "높임 표현", "국어사전", "기본형", "낱말의 뜻", "소리가 같은 낱말", "맞춤법", "띄어쓰기", "문장 부호", "겹받침", "우리말", "외래어", "줄임말", "온라인 대화", "대화 예절", "매체", "큰 수", "만", "일만", "십만", "백만", "천만", "억", "조", "자릿값", "다섯 자리 수", "뛰어 세기", "각", "각도", "1도", "각도기", "직각", "예각", "둔각", "꼭짓점", "변", "몫", "나머지", "나누어떨어진다", "어림셈", "평면도형", "밀기", "뒤집기", "돌리기", "시계 방향", "시계 반대 방향", "막대그래프", "눈금", "가로", "세로", "규칙", "계산식", "등호", "분모", "분자", "진분수", "가분수", "대분수", "자연수", "이등변삼각형", "정삼각형", "예각삼각형", "둔각삼각형", "소수", "소수점", "소수 두 자리 수", "소수 세 자리 수", "수직", "수선", "평행", "평행선", "평행선 사이의 거리", "사다리꼴", "평행사변형", "마름모", "직사각형", "정사각형", "꺾은선그래프", "물결선", "다각형", "정다각형", "대각선", "오각형", "육각형", "지도", "방위", "방위표", "기호", "범례", "축척", "등고선", "위성 영상", "디지털 영상 지도", "행정구역", "지역", "위치", "지형", "기후", "인구", "촌락", "도시", "농촌", "어촌", "산지촌", "갯벌", "교류", "중심지", "문화유산", "유형 문화유산", "무형 문화유산", "지역 축제", "박물관", "희소성", "선택", "합리적 선택", "생산", "소비", "생산 활동", "시장", "경제 교류", "공공 기관", "지방 자치", "주민 참여", "주민 회의", "지역 문제", "민주주의", "다수결", "소수 의견", "시민 단체", "저출산", "고령화", "정보화", "세계화", "문화 다양성", "편견", "차별", "다문화", "자석", "자석의 극", "N극", "S극", "자기력", "나침반", "고체", "액체", "기체", "물의 상태 변화", "얼음", "수증기", "증발", "끓음", "응결", "부피", "무게", "지층", "퇴적", "퇴적암", "이암", "사암", "역암", "화석", "잎", "줄기", "뿌리", "한해살이 식물", "여러해살이 식물", "씨", "싹", "꽃", "열매", "생물", "균류", "버섯", "곰팡이", "세균", "원생생물", "짚신벌레", "해캄", "빛", "그림자", "빛의 직진", "거울", "빛의 반사", "화산", "마그마", "용암", "화산재", "화산 가스", "현무암", "화강암", "지진", "지진의 규모", "물의 순환", "물 부족" ],
+            "4학년_국어낱말": [ "인물", "사건", "배경", "이야기의 흐름", "인물의 마음", "성격", "감각적 표현", "흉내 내는 말", "비유하는 표현", "시", "연", "행", "말하는 이", "장면", "중심 문장", "뒷받침 문장", "문단", "중심 생각", "요약", "사실", "의견", "주장", "근거", "제안하는 글", "의견을 나타내는 글", "마음을 전하는 글", "설명하는 글", "독서 감상문", "독서 토의", "글의 종류", "원인과 결과", "짐작", "토의", "토의 주제", "회의", "회의 절차", "사회자", "기록자", "발표", "자료", "경청", "공감", "표정과 몸짓", "높임 표현", "국어사전", "기본형", "낱말의 뜻", "소리가 같은 낱말", "맞춤법", "띄어쓰기", "문장 부호", "겹받침", "우리말", "외래어", "줄임말", "온라인 대화", "대화 예절", "매체" ],
+            "4학년_수학낱말": [ "큰 수", "만", "일만", "십만", "백만", "천만", "억", "조", "자릿값", "다섯 자리 수", "뛰어 세기", "각", "각도", "1도", "각도기", "직각", "예각", "둔각", "꼭짓점", "변", "몫", "나머지", "나누어떨어진다", "어림셈", "평면도형", "밀기", "뒤집기", "돌리기", "시계 방향", "시계 반대 방향", "막대그래프", "눈금", "가로", "세로", "규칙", "계산식", "등호", "분모", "분자", "진분수", "가분수", "대분수", "자연수", "이등변삼각형", "정삼각형", "예각삼각형", "둔각삼각형", "소수", "소수점", "소수 두 자리 수", "소수 세 자리 수", "수직", "수선", "평행", "평행선", "평행선 사이의 거리", "사다리꼴", "평행사변형", "마름모", "직사각형", "정사각형", "꺾은선그래프", "물결선", "다각형", "정다각형", "대각선", "오각형", "육각형" ],
+            "4학년_사회낱말": [ "지도", "방위", "방위표", "기호", "범례", "축척", "등고선", "위성 영상", "디지털 영상 지도", "행정구역", "지역", "위치", "지형", "기후", "인구", "촌락", "도시", "농촌", "어촌", "산지촌", "갯벌", "교류", "중심지", "문화유산", "유형 문화유산", "무형 문화유산", "지역 축제", "박물관", "희소성", "선택", "합리적 선택", "생산", "소비", "생산 활동", "시장", "경제 교류", "공공 기관", "지방 자치", "주민 참여", "주민 회의", "지역 문제", "민주주의", "다수결", "소수 의견", "시민 단체", "저출산", "고령화", "정보화", "세계화", "문화 다양성", "편견", "차별", "다문화" ],
+            "4학년_과학낱말": [ "자석", "자석의 극", "N극", "S극", "자기력", "나침반", "고체", "액체", "기체", "물의 상태 변화", "얼음", "수증기", "증발", "끓음", "응결", "부피", "무게", "지층", "퇴적", "퇴적암", "이암", "사암", "역암", "화석", "잎", "줄기", "뿌리", "한해살이 식물", "여러해살이 식물", "씨", "싹", "꽃", "열매", "생물", "균류", "버섯", "곰팡이", "세균", "원생생물", "짚신벌레", "해캄", "빛", "그림자", "빛의 직진", "거울", "빛의 반사", "화산", "마그마", "용암", "화산재", "화산 가스", "현무암", "화강암", "지진", "지진의 규모", "물의 순환", "물 부족" ],
+            "4학년_국어문장": [ "인물은 이야기에 나오는 사람이나 동물입니다.", "사건은 이야기 속에서 일어나는 일이에요.", "배경은 이야기가 펼쳐지는 때와 곳입니다.", "감각적 표현은 보고 듣고 느낀 것을 생생하게 나타냅니다.", "비유하는 표현은 대상을 다른 것에 빗대어 나타내요.", "시에서 한 줄은 행, 몇 행을 묶은 덩어리는 연입니다.", "중심 문장에는 문단의 중요한 내용이 담겨 있습니다.", "뒷받침 문장은 중심 문장을 자세히 설명해 줘요.", "사실은 실제로 있었던 일이고, 의견은 자기 생각입니다.", "주장을 펼칠 때는 알맞은 근거를 함께 들어야 합니다.", "요약은 글의 중요한 내용만 간추리는 것이에요.", "토의는 여럿이 함께 문제의 해결 방법을 찾는 말하기입니다.", "회의는 정해진 절차에 따라 의견을 모으고 결정합니다.", "사회자는 회의가 순서대로 진행되도록 돕습니다.", "높임 표현은 웃어른을 높여 말할 때 씁니다.", "국어사전에서는 낱말을 기본형으로 찾아야 해요.", "'먹었다'의 기본형은 '먹다'입니다.", "띄어쓰기를 바르게 하면 글을 읽기 쉬워집니다.", "온라인 대화에서도 상대를 존중하는 예절을 지켜요.", "원인과 결과를 살피면 이야기의 흐름이 잘 보입니다." ],
+            "4학년_수학문장": [ "10000은 만 또는 일만이라고 읽습니다.", "1000만이 10개이면 1억이 됩니다.", "1000억이 10개이면 1조입니다.", "각의 크기를 각도라고 하며 단위는 도입니다.", "직각은 90도이고, 직각보다 작은 각은 예각이에요.", "둔각은 직각보다 크고 180도보다 작은 각입니다.", "삼각형의 세 각의 크기를 더하면 180도입니다.", "사각형의 네 각의 크기를 더하면 360도입니다.", "나눗셈에서 나머지는 나누는 수보다 항상 작습니다.", "도형을 밀면 위치만 바뀌고 모양은 그대로예요.", "도형을 오른쪽으로 뒤집으면 왼쪽과 오른쪽이 바뀝니다.", "막대그래프는 자료의 크기를 한눈에 비교하기 좋습니다.", "꺾은선그래프는 시간에 따른 변화를 잘 보여 줘요.", "분자가 분모보다 작은 분수를 진분수라고 합니다.", "대분수는 자연수와 진분수로 이루어진 분수입니다.", "이등변삼각형은 두 변의 길이가 같아요.", "정삼각형은 세 각의 크기가 모두 60도입니다.", "두 직선이 만나 직각을 이루면 서로 수직입니다.", "평행선은 아무리 늘여도 만나지 않습니다.", "이웃하지 않는 두 꼭짓점을 이은 선분이 대각선이에요." ],
+            "4학년_사회문장": [ "방위표가 없으면 지도의 위쪽이 북쪽입니다.", "범례를 보면 지도 기호의 뜻을 알 수 있어요.", "축척은 실제 거리를 지도에 줄인 정도입니다.", "등고선이 촘촘할수록 땅의 경사가 급합니다.", "디지털 영상 지도로 우리 지역을 자세히 살펴볼 수 있어요.", "촌락에는 농촌, 어촌, 산지촌이 있습니다.", "도시는 사람과 건물이 많고 교통이 편리합니다.", "중심지에는 시장, 병원, 관공서가 모여 있어요.", "문화유산은 조상이 남긴 소중한 유산입니다.", "무형 문화유산에는 춤, 노래, 기술 등이 있습니다.", "희소성 때문에 우리는 선택을 해야 합니다.", "합리적 선택은 비용은 적게, 만족은 크게 얻는 선택이에요.", "생산은 필요한 물건을 만들거나 서비스를 제공하는 일입니다.", "지역끼리 물건과 기술을 주고받는 것을 경제 교류라고 해요.", "공공 기관은 주민 모두의 생활을 돕습니다.", "주민 참여로 지역 문제를 함께 해결할 수 있어요.", "다수결로 정하더라도 소수 의견을 존중해야 합니다.", "저출산과 고령화로 인구 구성이 달라지고 있습니다.", "정보화로 생활 속에서 정보 기기를 많이 사용해요.", "문화 다양성을 존중하면 편견과 차별이 줄어듭니다." ],
+            "4학년_과학문장": [ "자석은 철로 된 물체를 끌어당깁니다.", "자석의 극은 N극과 S극으로 나뉘어요.", "같은 극끼리는 밀어 내고 다른 극끼리는 끌어당깁니다.", "나침반 바늘의 N극은 북쪽을 가리킵니다.", "물은 얼음, 물, 수증기로 상태가 변해요.", "물이 얼면 부피는 늘어나고 무게는 그대로입니다.", "증발은 물의 표면에서 천천히 일어납니다.", "끓음은 물의 표면과 물속에서 함께 일어나요.", "응결은 수증기가 차가운 곳에 닿아 물이 되는 현상입니다.", "지층은 자갈, 모래, 진흙 등이 쌓여 만들어집니다.", "화석을 보면 옛날 생물의 모습을 알 수 있어요.", "한해살이 식물은 한 해 동안 한살이를 마칩니다.", "버섯과 곰팡이는 균류에 속합니다.", "짚신벌레와 해캄은 원생생물이에요.", "세균은 맨눈으로 볼 수 없을 만큼 작습니다.", "빛이 곧게 나아가는 성질을 빛의 직진이라고 해요.", "그림자는 빛이 물체에 막혀서 생깁니다.", "거울은 빛을 반사해 물체의 모습을 비춥니다.", "마그마가 땅 위로 흘러나온 것을 용암이라고 합니다.", "지진의 세기는 규모로 나타냅니다." ],
+            "4학년_교과단문": [
+                "자석에서 철로 만든 물체가 가장 많이 붙는 부분이 자석의 극입니다.",
+                "자기력은 자석의 같은 극끼리 밀어 내고 다른 극끼리 끌어당기는 힘이에요.",
+                "나침반은 자석으로 된 바늘을 이용해 방향을 찾는 도구입니다.",
+                "물은 얼음, 물, 수증기의 세 가지 상태로 서로 변할 수 있습니다.",
+                "물의 표면에서 물이 수증기로 변하는 현상을 증발이라고 해요.",
+                "끓음은 물의 표면과 물속 모두에서 물이 수증기로 변하는 현상입니다.",
+                "차가운 컵 표면에 물방울이 맺히는 것은 수증기가 응결했기 때문입니다.",
+                "1000이 10개이면 10000이고, 만 또는 일만이라고 읽습니다.",
+                "1000만이 10개인 수는 억 또는 일억입니다.",
+                "1000억이 10개 모이면 조가 됩니다.",
+                "어림셈은 실제로 계산하기 전에 대략적인 값을 구하는 방법입니다.",
+                "지도는 땅의 실제 모습을 약속에 따라 줄여서 나타낸 그림입니다.",
+                "방위는 지도에서 동서남북의 방향을 나타냅니다.",
+                "땅의 생김새나 건물을 지도에 간단히 나타낸 표시가 기호입니다.",
+                "범례를 보면 지도에 쓰인 기호의 뜻을 알 수 있습니다.",
+                "축척은 지도에서 실제 거리를 얼마나 줄였는지 알려 줍니다.",
+                "높이가 같은 곳끼리 이은 선을 등고선이라고 부릅니다.",
+                "행정구역은 나라를 효율적으로 관리하려고 나눈 지역입니다.",
+                "면적은 지역의 넓이이고, 인구는 그 지역에 사는 사람의 수입니다.",
+                "산, 들, 강처럼 땅의 생김새를 지형이라고 해요.",
+                "기온은 공기의 온도이고, 강수량은 비나 눈으로 내린 물의 양입니다.",
+                "지리 정보는 어떤 장소나 지역의 특성을 알려 주는 지식과 정보입니다.",
+                "이야기 속 인물들은 서로 돕거나 갈등하는 관계를 맺습니다.",
+                "이야기는 시간이나 장소가 바뀌면서 흘러갑니다."
+            ],
+            "4학년_어휘낱말": [
+                "비교", "대조", "분류", "기준", "원인", "결과", "관찰", "예상", "추론", "요약",
+                "주장", "근거", "의견", "사실", "설명", "묘사", "특징", "공통점", "차이점", "과정",
+                "순서", "변화", "영향", "해결", "방법", "목적", "효과", "자료", "정보", "출처",
+                "조사", "측정", "단위", "기록", "계획", "실천", "점검", "성찰", "토의", "토론",
+                "발표", "경청", "공감", "배려", "존중", "책임", "협동", "갈등", "예절", "습관",
+                "규칙", "약속", "환경", "자원", "지역", "전통", "문화유산", "공공 기관", "주민 참여", "다양성"
+            ],
+            "4학년_개념어단문": [
+                "비교는 두 대상의 같은 점과 다른 점을 견주어 보는 것입니다.",
+                "기준에 따라 대상을 무리 지어 나누는 일을 분류라고 해요.",
+                "어떤 일이 일어나게 된 까닭을 원인이라고 부릅니다.",
+                "결과는 원인 때문에 생겨난 일을 뜻합니다.",
+                "글의 중요한 내용을 간추려 짧게 정리하면 요약이 됩니다.",
+                "주장은 자기 생각을 내세우는 것이고, 근거는 그 주장을 뒷받침하는 까닭입니다.",
+                "실제로 있었던 일은 사실이고, 대상에 대한 자기 생각은 의견이에요.",
+                "여럿이 모여 문제를 해결하려고 의견을 나누는 것이 토의입니다.",
+                "다른 사람의 말을 귀 기울여 듣는 태도를 경청이라고 합니다.",
+                "공감은 다른 사람의 감정을 함께 느끼고 이해하는 마음입니다.",
+                "사물이나 현상을 자세히 살펴보는 활동을 관찰이라고 부릅니다.",
+                "자나 저울 같은 도구로 길이나 무게를 재는 것이 측정입니다.",
+                "높임 표현은 듣는 사람이나 말하는 대상을 높여서 나타내는 말이에요.",
+                "책을 읽고 든 생각이나 느낌을 쓴 글이 독서 감상문입니다.",
+                "각도는 각의 크기를 나타냅니다.",
+                "직각보다 작은 각은 예각, 직각보다 크고 180도보다 작은 각은 둔각입니다.",
+                "세 각이 모두 예각이면 예각삼각형이 됩니다.",
+                "둔각삼각형은 한 각이 둔각인 삼각형입니다.",
+                "두 변의 길이가 같은 삼각형을 이등변삼각형이라고 불러요.",
+                "정삼각형은 세 변의 길이가 모두 같습니다.",
+                "두 직선이 만나서 이루는 각이 직각이면 두 직선은 서로 수직입니다.",
+                "평행선은 아무리 늘여도 서로 만나지 않는 두 직선입니다.",
+                "평행한 변이 한 쌍이라도 있으면 사다리꼴입니다.",
+                "평행사변형은 마주 보는 두 쌍의 변이 서로 평행한 사각형이에요.",
+                "마름모는 네 변의 길이가 모두 같은 사각형입니다.",
+                "선분으로만 둘러싸인 도형을 다각형이라고 해요.",
+                "정다각형은 변의 길이가 모두 같고 각의 크기도 모두 같습니다.",
+                "막대그래프는 조사한 수량을 막대 모양으로 나타낸 그래프입니다.",
+                "수량을 점으로 찍고 그 점들을 선분으로 이으면 꺾은선그래프가 됩니다.",
+                "무게는 지구가 물체를 끌어당기는 힘의 크기입니다.",
+                "두 가지 이상의 물질이 섞여 있으면 혼합물이라고 합니다.",
+                "빛이 물체에 부딪쳐 되돌아 나오는 현상이 빛의 반사입니다.",
+                "마그마는 땅속 깊은 곳에서 암석이 녹아 만들어진 물질이에요.",
+                "땅이 끊어지면서 흔들리는 현상을 지진이라고 부릅니다.",
+                "문화유산은 옛날부터 전해 내려오는 것 가운데 보존할 가치가 있는 것입니다.",
+                "공공 기관은 주민 전체의 이익과 편의를 위해 나라나 지방 자치 단체가 세운 기관입니다.",
+                "지역의 일을 주민이 스스로 결정하고 처리하는 것이 지방 자치입니다.",
+                "주민이 지역 문제를 해결하는 과정에 함께하는 것을 주민 참여라고 해요.",
+                "협동은 여러 사람이 서로 돕고 힘을 합하는 것입니다.",
+                "서로의 생각이나 처지가 달라 부딪치면 갈등이 생깁니다."
+            ],
+            "4학년_교과장문": [
+                "우리 나라는 서울특별시, 세종특별자치시, 부산광역시, 대구광역시, 울산광역시, 대전광역시, 광주광역시, 인천광역시, 경기도, 충청남도, 충청북도, 전라남도, 경상남도, 경상북도, 전북특별자치도, 제주특별자치도, 강원특별자치도로 이루어져 있는데, 이것이 넓은 범위의 행정구역이며, 흔히 이를 '광역자치단체'라고 부릅니다.",
+                "넓은 범위의 행정구역 안에는 시, 군, 구와 같은 좁은 범위의 행정구역이 포함되어 있습니다. 청평초등학교 주소에서 '경기도'는 넓은 범위의 행정구역에 해당하고, 그 안에 속한 '가평군'은 좁은 범위의 행정구역에 해당합니다. 좁은 범위의 행정구역을 '기초자치단체'라고 합니다.",
+                "가평군은 1읍 5면으로 이루어져 있는데, 1읍은 가평읍, 5면은 북면, 청평면, 상면, 조종면, 설악면입니다.",
+                "우리가 사는 지역의 지도를 보면 다양한 기호와 범례가 있습니다.",
+                "지도는 땅의 실제 모습을 일정한 약속에 따라 줄여서 나타낸 것입니다.",
+                "지도에서 높이가 같은 곳끼리 연결한 선을 등고선이라고 합니다.",
+                "등고선을 이용하면 뾰족한 산인지 완만한 평지인지 땅의 높낮이를 쉽게 알 수 있습니다.",
+                "과학 시간에는 자석의 재미있는 성질에 대해 배웁니다.",
+                "자석에서 철로 만든 물체가 가장 많이 붙는 부분을 자석의 극이라고 합니다.",
+                "자석에는 N극과 S극이 있으며, 쇳가루나 철을 끌어당기는 힘을 가지고 있습니다.",
+                "같은 극끼리는 서로 밀어내고, 다른 극끼리는 서로 끌어당기는 성질이 있습니다.",
+                "이러한 자석의 성질인 자기력을 이용하여 방향을 찾는 나침반을 만듭니다.",
+                "나침반의 바늘은 항상 북쪽과 남쪽을 가리키기 때문에 길을 잃었을 때 매우 유용합니다."
+            ],
+            "한자부수 1-2획(29자)": ["한일", "뚫을곤", "점주", "삐침별", "새을", "갈고리궐", "두이", "돼지해머리두",        "사람인", "어진사람인", "들입", "여덟팔", "멀경", "민갓머리멱", "이수", "안석궤", "위터진입구", "칼도", "힘력", "쌀포", "비수비", "터진입구방", "감출혜", "열십", "점복", "병부절", "기슭엄", "사사사", "또우"],
+            "한자부수 3획(31자)": ["입구", "큰입구국", "흙토", "선비사", "뒤져올치", "천천히걸을쇠", "저녁석", "큰대", "계집녀", "아들자", "갓머리면", "마디촌", "작을소", "절름발이왕", "주검시", "풀철", "뫼산", "개미허리천", "장인공", "몸기", "수건건", "방패간", "작을요", "엄호엄", "민책받침인", "밑스물입공", "주살익", "활궁", "터진가로왈", "터럭삼", "두인변척"],
+            "한자부수 4획(34자)": ["마음심", "창과", "지게호", "손수", "지탱할지", "둥글월문", "글월문", "말두", "날근", "모방", "이미기무", "날일", "가로왈", "달월", "나무목", "하품흠", "그칠지", "죽을사", "갖은둥글월문", "말무", "견줄비", "터럭모", "각씨씨", "기운기", "물수", "불화", "손톱조", "아비부", "점괘효", "장수장", "조각편", "어금니아", "소우", "개견"],
+            "한자부수 5획(23자)": ["검을현", "구슬옥", "오이과", "기와와", "달감", "날생", "쓸용", "밭전", "필필", "병질안역", "필발", "흰백", "가죽피", "그릇명", "눈목", "창모", "화살시", "돌석", "보일시", "발자국유", "벼화", "구멍혈", "설립"],
+            "한자부수 6획(29자)": ["대죽", "쌀미", "실사", "장군부", "그물망", "양양", "깃우", "늙을로", "말이을이", "쟁기뢰", "귀이", "오직율", "고기육", "신하신", "스스로자", "이를지", "절구구", "혀설", "어길천", "배주", "머무를간", "빛색", "풀초", "범호", "벌레충", "피혈", "다닐행", "옷의", "덮을아"],
+            "한자부수 7-8획(29자)": ["볼견", "뿔각", "말씀언", "골곡", "콩두", "돼지시", "갖은돼지시", "조개패", "붉을적", "달아날주", "발족", "몸신", "수레거", "매울신", "별진", "책받침착", "고을읍", "닭유", "분별할채", "마을리", "쇠금", "길장", "문문", "언덕부", "미칠이", "새추", "비우", "푸를청", "아닐비"],
+            "한자부수 9-17획(39자)": ["낯면", "가죽혁", "가죽위", "부추구", "소리음", "머리혈", "바람풍", "날비", "밥식", "머리수", "향기향", "말마", "뼈골", "높을고", "터럭발표", "싸울투", "술창", "솥력", "귀신귀", "고기어", "새조", "소금밭로", "사슴록", "보리맥", "삼마", "누를황", "기장서", "검을흑", "바느질할치", "맹꽁이맹", "솥정", "북고", "쥐서", "코비", "가지런할제", "이치", "용룡", "거북귀", "피리약"],
+            "4학년_영어낱말": [
+                "morning", "afternoon", "evening", "night",
+                "doll", "tall", "dog", "tiger",
+                "friend", "teacher", "grandpa", "grandma",
+                "car", "carrot", "girl", "guitar",
+                "happy", "sad", "hungry", "angry",
+                "bird", "book", "voice", "violin",
+                "bag", "cap", "shoe", "jacket",
+                "lemon", "lion", "ruler", "read",
+                "fat", "fish", "pink", "puppy",
+                "on the desk", "under the chair", "on the bed", "in the box", "in the bag",
+                "play soccer", "play basketball", "play baseball", "play badminton", "ride a bike",
+                "sock", "sea", "zoo", "quiz",
+                "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+                "run", "sun", "bed", "red"
+            ],
+            "4학년_영어단문": [
+                "How are you?",
+                "I'm fine.",
+                "I'm great.",
+                "I'm good.",
+                "Not bad.",
+                "This is my grandpa.",
+                "Nice to meet you.",
+                "Nice to meet you, too.",
+                "This is my teacher.",
+                "Are you happy?",
+                "Yes, I am. I'm happy.",
+                "No, I'm not. I'm sad.",
+                "Is this your bag?",
+                "No, it isn't. My bag is yellow.",
+                "My cap is blue.",
+                "Is this your jacket?",
+                "Where is my watch?",
+                "It's on the desk.",
+                "It's on the bed.",
+                "It's under the chair.",
+                "It's in the box.",
+                "It's in the bag.",
+                "Let's play soccer.",
+                "Sounds good!",
+                "Sorry, I can't.",
+                "Let's ride a bike.",
+                "What day is it today?",
+                "It's Sunday!",
+                "It's Saturday."
+            ]
+};
+
+/* 영어 교과서 단원별 연습 (동아출판 22개정 초등 영어 3·4학년 교사용 교과서에서 뽑음)
+   단계 이름(=시트에 저장되는 이름) 예: "4학년_영어03단원낱말", "4학년_영어03단원문장"
+   - 이름에 '영어'가 있어 통과 기준은 100타, '문장'이 있으면 문장 연습으로 처리됩니다. */
+const EN_TEXTBOOK = {
+  "3학년": [
+    {"lesson": 1, "title": "Hello, ABC!", "words": ["hi", "hello", "bye", "thank", "you", "one", "two", "three", "four", "five", "six"], "sentences": ["Hi.", "Hello.", "Bye.", "Thank you.", "Hi, Maya.", "Hi, Jihu.", "Hello! I'm Zico.", "Hi, I'm Dana.", "Hi, Zico. I'm Rio.", "Hello, I'm Jihu.", "Hello, Jisu.", "Hi, Minho.", "Thank you, Zico!", "One, two, three, four, five, six.", "Hi, ABCs.", "Hello, ABCs."]},
+    {"lesson": 2, "title": "What's This?", "words": ["ball", "book", "cat", "dog", "fan", "hat", "apple", "nice", "great", "look"], "sentences": ["What's this?", "What's that?", "It's a ball.", "It's a book.", "It's a cat.", "It's a dog.", "It's a fan.", "It's a hat.", "It's nice!", "Wow, it's nice!", "Oh, it's nice!", "Wow, great!", "It's a ball. A drone ball!", "Hi, Goopy. I'm Dana.", "It's a fan. Look.", "Thank you, Zico.", "I'm Minu."]},
+    {"lesson": 3, "title": "Sit Down, Please", "words": ["close", "come", "open", "sit", "stand", "down", "up", "here", "please", "okay", "sorry", "door", "window", "bee", "iguana"], "sentences": ["Sit down, please.", "Stand up, please.", "Come here, please.", "Open the door, please.", "Close the door, please.", "Sit down.", "Stand up.", "Come here.", "Okay.", "I'm sorry.", "That's okay.", "Oh, I'm sorry.", "Oh, it's a bee!", "Maya, close the door.", "Lucy, Emma, come here!", "Lucy, stand up, please.", "Jia, close the window, please.", "Oh, okay."]},
+    {"lesson": 4, "title": "How Many Carrots?", "words": ["apple", "carrot", "orange", "potato", "tomato", "lemon", "kiwi", "seven", "eight", "nine", "ten", "good", "welcome"], "sentences": ["How many carrots?", "Four carrots.", "How many apples?", "Three apples.", "How many oranges?", "Five oranges.", "How many potatoes?", "Ten potatoes.", "How many tomatoes, Jihu?", "How many lemons?", "How many kiwis?", "Five kiwis!", "Seven apples.", "Nine tomatoes.", "Two oranges.", "Three lemons.", "One, two, three, four, five!", "Six, seven, eight, nine, ten!", "Thank you, Maya.", "You're welcome.", "Oh, thank you.", "Good!"]},
+    {"lesson": 5, "title": "I Like Salad", "words": ["bread", "chicken", "fish", "juice", "milk", "salad", "like", "pizza", "steak", "curry", "quiz", "tomato", "up"], "sentences": ["Do you like salad?", "Yes, I do.", "No, I don't.", "I like salad.", "I don't like salad.", "Do you like bread?", "Do you like chicken?", "Do you like fish?", "Do you like milk?", "Do you like juice?", "I like chicken.", "I don't like fish.", "I like milk.", "I don't like juice.", "I like fish. I like potatoes, too.", "I like bread, too.", "I like juice. How about you, Jihu?", "I don't like juice. I like milk.", "Oh, I like pizza! Do you like pizza?", "No, I don't. I like steak.", "I like curry. Do you like curry?", "Yes, I do. I like salad, too.", "Curry and bread."]},
+    {"lesson": 6, "title": "What Color Is It?", "words": ["black", "blue", "green", "red", "white", "yellow", "orange", "color", "look", "flower", "umbrella", "violin", "window", "box"], "sentences": ["What color is it?", "It's red.", "It's orange.", "It's yellow.", "It's green.", "It's blue.", "It's white.", "It's black.", "Look at the flower.", "Look at the umbrella.", "Oh, it's green!", "Wow! It's yellow.", "Look. What color is it?", "Now, what color is it?", "Oh, it's white.", "Red, yellow, blue. Three colors!", "Orange! It's orange!"]},
+    {"lesson": 7, "title": "I Have a Pencil", "words": ["crayon", "eraser", "pen", "pencil", "ruler", "tape", "have", "thanks", "boat", "piano"], "sentences": ["Do you have a pencil?", "Yes, I do.", "No, I don't.", "I have a pencil.", "I don't have a pencil.", "Do you have a pen?", "Do you have an eraser?", "Do you have a ruler?", "Do you have a crayon?", "I have a ruler.", "I have an eraser.", "I have a crayon.", "I have a pen. Here.", "I don't have a ruler.", "I don't have a crayon.", "I have tape. Here.", "Ella, do you have a crayon?", "Ella, do you have a pen?", "Yes, I do. I have a pen, too.", "Do you have an eraser, too?", "Oh, I like it.", "Thanks, Dana.", "Thanks."]},
+    {"lesson": 8, "title": "Can You Swim?", "words": ["climb", "dance", "dive", "sing", "skate", "swim", "can", "ski", "tennis"], "sentences": ["Can you swim?", "Yes, I can.", "No, I can't.", "I can swim.", "I can't swim.", "Can you dive?", "Can you dance?", "Can you climb?", "Can you skate?", "Can you sing?", "I can skate.", "I can dance.", "I can climb!", "I can't dive.", "I can't climb.", "I can't sing. I'm sorry.", "Can you swim, Jihu?", "No, I can't. How about you?", "Look at Dana. Jake, you can do it!", "Look at the skates! Can you skate?", "That's okay. Can you dance?", "Yes, I can. I can dive, too.", "Look! Can you dance?", "Can you ski?"]},
+    {"lesson": 9, "title": "It's Big!", "words": ["bear", "cow", "duck", "lion", "pig", "tiger", "big", "small", "very", "baby"], "sentences": ["It's big.", "It's small.", "Is it a bear?", "Yes, it is.", "No, it isn't.", "Look at the tiger!", "Look! It's a bear!", "It's very big!", "Oh, it's small!", "Look! It's a pig.", "Look! It's a cow.", "Look at the duck.", "Look at the cow.", "Look at the pig.", "It's a lion.", "Is it a cow?", "Is it a chicken?", "Is it a pig?", "Is it a cat?", "Is it a tiger?", "Oh, it's a duck.", "No, it isn't. It's a duck.", "No, it isn't. It's a lion.", "No, it isn't. It's a baby bear.", "Wow, it's very small!", "Six pigs!"]},
+    {"lesson": 10, "title": "Who's He?", "words": ["brother", "dad", "grandma", "grandpa", "mom", "sister", "tall", "pretty", "zebra", "zoo"], "sentences": ["Who is he?", "Who is she?", "He's my dad.", "She's my mom.", "He's my brother.", "She's my sister.", "He's my grandpa.", "She's my grandma.", "He's tall.", "She's pretty.", "He's very tall!", "She's very pretty.", "He's my brother. Oh, he's tall.", "She's my sister. Oh, she's pretty.", "Oh, she's pretty. Who is she?", "He's tall. Who is he?", "Maya, kick the ball, please.", "This is for you.", "Yes, I do. I like macarons."]},
+    {"lesson": 11, "title": "How's the Weather?", "words": ["cloudy", "raining", "snowing", "sunny", "windy", "weather", "outside", "snowman", "umbrella", "lemon", "look", "red"], "sentences": ["How's the weather?", "It's sunny.", "It's windy.", "It's raining.", "It's snowing.", "It's cloudy.", "Let's go outside.", "Okay. Let's go!", "Great! Let's go outside!", "Oh, good. Let's go outside.", "Oh, is it a snowman?", "Yes, it is. Do you have a carrot, Zico?", "How's the weather, Jihu?", "It's raining. Do you have an umbrella?", "Judy, how's the weather?", "It's snowing. Let's go outside.", "Oh, no!"]},
+  ],
+  "4학년": [
+    {"lesson": 1, "title": "My Name Is Sally", "words": ["name", "my", "good", "morning", "afternoon", "evening", "brother", "bike", "skateboard", "ride", "together", "great", "like", "bananas", "welcome", "yes", "no", "dad", "hat", "jam", "fan"], "sentences": ["What's your name?", "My name is Sally.", "Hi, I'm Jihu.", "Hi, Sally. My name is Zico.", "Thank you, Zico.", "Who is he?", "He's my brother.", "Hello, I'm Zico.", "Hi, Zico. My name is Sam.", "Good morning.", "Good afternoon.", "Good evening.", "Good morning, Jihu.", "Good afternoon, Maya.", "Good morning, Mr. Han.", "What's that?", "Is it a bike?", "Yes, it is.", "Hi, I'm Maya.", "Can you ride a skateboard?", "Yes, I can.", "Great! Let's ride together.", "My name is Ted.", "Do you like bananas?", "Yes, I do. Thank you.", "My name is Ann.", "My name is Wendy.", "My name is John.", "I'm Jisu.", "Oh, no!", "It's me, Peter Pan!", "Oh, thank you, Peter Pan.", "You're welcome.", "Let's go!", "Good afternoon, Sam.", "Oh, he's my dad."]},
+    {"lesson": 2, "title": "This Is My Friend", "words": ["mother", "father", "teacher", "friend", "mom", "dad", "meet", "nice", "fine", "great", "thanks", "orange", "box", "stop"], "sentences": ["This is my friend.", "Nice to meet you.", "Nice to meet you, too.", "How are you?", "I'm fine.", "I'm fine. How are you?", "I'm great, thanks.", "I'm good, thanks.", "I'm good. How are you?", "This is my mother.", "This is my father.", "This is my teacher.", "This is my dad.", "This is my mom.", "Dad, this is Jihu. Jihu, this is my dad.", "Nice to meet you, Jihu.", "Sally, this is my friend, Ella.", "Good morning, Mr. Green.", "Good morning, Dana. How are you?", "Mr. Green, this is my mother.", "Oh, you can fly! What's your name?", "My name is Zico.", "Nice to meet you, Zico.", "Ubin, this is my father.", "Hi, Ted! How are you?", "Ted, this is my mother.", "This is my friend, Minji.", "Tom, this is my mom.", "Mr. White, this is my mother.", "Nice to meet you, Mr. White.", "Grandpa, this is my friend, Aloise.", "Oh, no! My hat!"]},
+    {"lesson": 3, "title": "Are You Happy?", "words": ["happy", "sad", "angry", "hungry", "tired", "thirsty", "lunch", "duck", "cup", "bus", "help"], "sentences": ["Are you happy?", "Yes, I am.", "No, I'm not.", "Me, too.", "Are you sad?", "Are you angry?", "Are you hungry?", "Are you tired?", "Are you thirsty?", "I'm happy.", "I'm sad.", "I'm hungry.", "I'm thirsty.", "I'm happy, too.", "Are you happy now?", "Yes, I am. I'm happy. Thank you.", "Yes, I am. I'm very happy.", "Are you tired, Mom?", "Yes, I am. I'm tired.", "Are you hungry, Maya?", "Let's have lunch.", "Lucy, are you hungry?", "No, I'm not. I'm thirsty.", "No, I'm not. I'm sad.", "No, I'm not. It's okay.", "I'm sorry. Are you angry?", "Maya, watch out!", "Do you like birds?", "Look at the fish!", "I can help you.", "Hi, Mr. Tree. This is my friend, Jenny."]},
+    {"lesson": 4, "title": "Let's Play Soccer", "words": ["baseball", "soccer", "basketball", "badminton", "play", "sounds", "good", "sorry", "cold", "sure", "sit", "big", "six", "pink"], "sentences": ["Let's play soccer.", "Sounds good.", "Sorry, I can't.", "That's too bad.", "Let's play baseball.", "Let's play basketball.", "Let's play badminton.", "Rio, do you like baseball?", "Great! Let's play baseball.", "Sorry, I can't. I have a piano lesson.", "Can you play basketball?", "Good. Let's play basketball.", "Jihu! Zico! Let's play basketball.", "Sorry, I can't. I have a cold.", "That's too bad. How about you, Zico?", "Sure, let's play together.", "Do you like soccer?", "Great! Let's play soccer.", "Oh, that's too bad.", "Hi, Jake. How are you?", "Can you play baseball?", "Do you like badminton?", "Sure, I can.", "Great! Let's play badminton."]},
+    {"lesson": 5, "title": "Don't Run!", "words": ["run", "touch", "sit", "push", "enter", "eat", "okay", "sorry", "phone", "grass", "red", "ten", "pencil", "tent"], "sentences": ["Don't run.", "Don't touch.", "Don't sit here.", "Don't push.", "Don't enter.", "Don't eat here.", "Okay.", "Sorry.", "Oh, I'm sorry.", "Don't use the phone, please.", "Put the can here.", "Everyone, line up, please.", "Please don't push, Maya.", "Don't enter the grass, Rio.", "Oh, no! Zico, don't do that.", "Oh, it's a cloud.", "Now, let's eat together.", "Look at me! I can fly.", "Watch out! Don't run.", "Don't do that. Put the bottle here."]},
+    {"lesson": 6, "title": "What Time Is It?", "words": ["time", "breakfast", "school", "lunch", "dinner", "bed", "eleven", "twelve", "twenty", "thirty", "forty", "fifty", "late", "night"], "sentences": ["What time is it?", "It's eleven twenty.", "It's time for school.", "It's time for lunch.", "It's time for bed.", "It's time for dinner.", "It's six o'clock.", "It's nine thirty.", "It's seven ten.", "It's ten forty.", "It's eight twenty.", "It's eleven fifty.", "It's eleven o'clock.", "It's twelve ten.", "It's one twenty.", "It's five thirty.", "It's ten o'clock.", "I like drones. What time is it?", "Oh, I'm hungry. What time is it?", "Jake, what time is it there?", "It's twelve ten. It's time for lunch.", "Maya, it's late. Go to bed, please.", "Oh, it's time for bed. Good night, Maya!", "Lucy, it's time for school.", "Oh, I'm late.", "Kate, it's time for breakfast.", "Okay. Let's have lunch.", "Let's dance together."]},
+    {"lesson": 7, "title": "Where Is My Shoe?", "words": ["shoe", "in", "on", "under", "cup", "desk", "chair", "box", "sofa", "table", "jacket", "bag", "watch", "scarf", "basket", "know", "teacher", "touch", "chicken", "cheese"], "sentences": ["Where is my shoe?", "It's under the table.", "I don't know.", "It's in the cup.", "It's on the desk.", "It's under the chair.", "It's in the box.", "It's on the sofa.", "It's on the bed.", "It's under the desk.", "It's on the table.", "Where is my bag?", "Where is my watch?", "Where is my jacket?", "Where is my scarf?", "Where is my basket?", "Where is my hat?", "Where is my phone?", "Dad, where is my jacket?", "Look! It's over there!", "Oh, it's over there.", "Hurry up, Ted.", "Thanks, Dad.", "Thanks, Mom.", "What time is it now?", "It's four twenty.", "Where is my cheese?"]},
+    {"lesson": 8, "title": "It's Sunday!", "words": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "today", "class", "cooking", "drone", "thirsty", "thank", "three", "birthday"], "sentences": ["What day is it today?", "It's Sunday.", "It's Monday.", "It's Tuesday.", "It's Wednesday.", "It's Thursday.", "It's Friday.", "It's Saturday.", "I have a cooking class.", "We have a drone class today.", "Good! I have a drone class.", "Sorry, I can't. I have a drone class.", "Oh, I have a baseball class.", "Great! Let's watch the play.", "It's Tuesday. We can make a cookie house!", "No, it's Wednesday today.", "Zico, what day is it today?", "Jihu, let's play basketball.", "Yay! It's Sunday!", "I'm happy now.", "Really? I like soccer.", "I'm hungry. What day is it today?"]},
+    {"lesson": 9, "title": "Is This Your Cap?", "words": ["cap", "bat", "doll", "brush", "robot", "pencil case", "toy car", "push", "fish", "shirt", "shop"], "sentences": ["Is this your cap?", "Yes, it is.", "No, it isn't.", "My cap is yellow.", "My cap is red.", "My cap is blue.", "My bat is blue.", "My bat is green.", "My doll is big.", "My doll is small.", "My brush is small.", "My robot is blue.", "My toy car is big.", "My toy car is small.", "Maya, is this your pencil case?", "Oh, it's a pencil case.", "Is that your toy car?", "Is that your robot?", "Is this your brush?", "Is this your bat?", "Is this your doll?", "No, it isn't. My bottle is small.", "No, it isn't. My brush is big.", "No, it isn't. My pencil case is blue.", "Yes, it is. Thanks, Emma.", "Oh, yes, it is. Thank you.", "Where is my cap?", "I can't find my bat.", "I don't know. Is this your cap?", "Look! It's raining.", "I have an umbrella."]},
+    {"lesson": 10, "title": "I'm Cooking", "words": ["cooking", "drawing", "picture", "playing", "piano", "making", "cake", "cleaning", "room", "sleeping", "reading", "book", "birthday", "card", "make", "tape", "name", "skate"], "sentences": ["What are you doing?", "I'm cooking.", "I'm drawing a picture.", "I'm playing the piano.", "I'm making a cake.", "I'm cleaning the room.", "I'm sleeping.", "I'm reading a book.", "I'm cleaning the house.", "I'm making a doll.", "What are you doing, Mom?", "Mina, what are you doing?", "Good morning. What are you doing?", "I'm cooking. It's Mom's birthday today.", "Where is Mom? What is she doing?", "Shhh! She's sleeping.", "He's making a birthday card.", "Happy Birthday, Mom!", "Oh, thank you. I'm very happy.", "What is he doing?", "He's making a cake.", "Look at your dad. What is he doing?", "He's sleeping.", "Look at Tom. What is he doing?", "He's cleaning the room.", "He's drawing a picture.", "He's reading a book.", "Where is John? What is he doing?", "No, he's cleaning the room."]},
+    {"lesson": 11, "title": "How Much Is It?", "words": ["sweater", "belt", "shirt", "ribbon", "coat", "skirt", "want", "much", "won", "kite", "bike", "time", "dive", "nine"], "sentences": ["How much is it?", "It's 700 won.", "I want this coat.", "I want this kite.", "I want this belt.", "I want this skirt.", "I want this shirt.", "I want this sweater.", "I want this ribbon.", "I like this belt.", "I like this coat.", "It's 600 won.", "It's 3,000 won.", "It's 5,000 won.", "It's 900 won.", "It's 7,000 won.", "I want this shirt. How much is it?", "I want this sweater. How much is it?", "I want this ribbon. How much is it?", "I like this coat. How much is it?", "Oh, it's pretty. I want this sweater.", "Look! I want this skirt, Mom.", "Look at the belt. I like it.", "Do you like the skirt?", "Yes, I do. How much is it?", "Really? That's great!", "That's great. Here you are.", "I'm making hot chocolate.", "Oh, we have a party today!", "I'm making a skirt. I'm making a ribbon, too.", "Wow, she's pretty!"]},
+  ],
+};
+const ENGLISH = [];   // 영어 교과서 탭에 보여 줄 단원 목록
+Object.keys(EN_TEXTBOOK).forEach(g => EN_TEXTBOOK[g].forEach(l => {
+  const base = g + "_영어" + String(l.lesson).padStart(2, "0") + "단원";
+  MODULES[base + "낱말"] = l.words;
+  MODULES[base + "문장"] = l.sentences;
+  ENGLISH.push({grade: g, lesson: l.lesson, title: l.title, wordKey: base + "낱말", sentKey: base + "문장", nw: l.words.length, ns: l.sentences.length});
+}));
+// 연습 화면 제목에 쓸 이름 (예: "4학년 영어 3단원 낱말 · Are You Happy?")
+// 5학년 국어 받아쓰기 1~12급 (급마다 10문장, 원본 엑셀의 확실한 오타만 고침)
+Object.assign(MODULES, {
+  "5학년_받아쓰기문장01급": ["보름달 통째 부숴 먹고", "초승달로 떼어 먹고", "여러 가지 달 모양", "궁금증 또는 깨달음이", "누렇게 뜨고 새파래지지", "섞으면 울긋불긋해지지", "노크를 해 본다.", "옆에 있다가 애꿎게 혼이", "방학 동안에는 고향에", "\"대한 독립 만세!\""],
+  "5학년_받아쓰기문장02급": ["휘두르고 총을 쏘아 댔다.", "뿔뿔이 흩어졌고", "발을 담그고, 곧바로", "생각할 수 없을 만큼", "횃불들은 이튿날 있을 일", "온 마을을 샅샅이 뒤졌다.", "피할 수밖에 없었다.", "죽음을 무릅쓰고", "사과를 기꺼이 받아들이는", "반 전체가 할지, 짝과 할지"],
+  "5학년_받아쓰기문장03급": ["의견을 주고받을 수 있어서", "문장 성분이라고 해요.", "새가 지저귀다.", "새싹이 돋고 김치를 담그다.", "틀림없이 잘할 수 있다.", "해 질 무렵, 우리 가족", "생일을 축하해 주고 싶어.", "기관에 주최하는 글쓰기", "한 글자라도 틀리면", "전송이 안 돼."],
+  "5학년_받아쓰기문장04급": ["편지글을 따듯하게 마무리", "잘못 가지고 온 것 같아.", "등교하자마자 바로 돌려줄게.", "같이 보고 오랫동안 기록", "다양해서 헷갈려.", "비교해 보면 좋을 텐데.", "소외되는 친구가 생길까 봐", "분리배출, 이렇게 해 보면", "소리 내어 글을 읽어 보니", "목적을 달성하는 데 필요한"],
+  "5학년_받아쓰기문장05급": ["알고 있나요?", "원활하게 의사소통할 수", "우리말을 꼼꼼히 살펴본 뒤", "가족과 이야기하다 보니", "모여 앉아 윷놀이를", "우산을 준비하시고, 빗길을", "비행기 창밖으로 점점", "어떤 곳이에요?", "바다로 둘러싸여 있어서", "'곶자왈'이라는 낱말"],
+  "5학년_받아쓰기문장06급": ["바닷속에 들어가 해산물을", "자연환경과 생활 모습", "잠깐 들른 거예요.", "내년 손님맞이를 어떻게 할", "빈터에 가서 마무리하세요.", "꽹과리보다 더 큰 소리", "일 등도 없고 꼴등도", "차를 막아 줄 겁니다.", "달리고 싶은 대로", "페달을 밟을 뿐이었다."],
+  "5학년_받아쓰기문장07급": ["일인 일역이 잘 지켜지지", "학년별로 정해야 한다고", "상처 주는 말을 자주 하는", "언어 습관과 관련한", "다 같이 벌을 받으면", "의견이 적절한지 검토하고", "모두가 동의할 만한 의견", "개선하는 데 많은 도움", "여러 가지 기준을 고려해야", "생각해 봐야 해."],
+  "5학년_받아쓰기문장08급": ["학급 공용 물품을 함부로", "이번 달에 우리 반 봉사", "가치 있게 여기는 행동", "끊임없이 도전하는 것", "소홀히 여겨서는 안 되겠지", "자신의 가치뿐만 아니라", "부딪치기도 해요.", "양보하게 되므로 갈등이", "말해 주었습니다.", "국립국어원 누리집"],
+  "5학년_받아쓰기문장09급": ["쇠가 부딪치는 소리가", "생생하게 들리는 듯하죠.", "갈릴레이가 세상을 떠난 지", "책 한 권을 두고 둘러서", "접하지 못한 낯선 세계", "정교한 그림도 실려 있지.", "사람들이 놀랄 수밖에.", "모세 혈관과 적혈구", "깨알만큼 작아서 맨눈으로", "조명 장치까지 갖춘"],
+  "5학년_받아쓰기문장10급": ["어렵게 생계를 이어 갔어요.", "자신 없기는 마찬가지였어요.", "바꿔 가는 게 아니었나?", "궁금한 것이 있는데요.", "'녹색 화폐'라는 이름", "물건을 사고팔거나", "한 번에 수천 권씩 인쇄", "하루 종일 일하셨지만", "알다시피 문 닫으셔도 돼요.", "과자를 한 입 베어 물고"],
+  "5학년_받아쓰기문장11급": ["밑동까지 내어 주면서도", "쓰면 안 될 것 같아.", "사람들이 파 둔 토굴 속에", "만둣국을 끓여 주곤 하셨다.", "이맛살을 찌푸린 얼굴로", "어쭙잖게 왜 다니며 훼방을", "미는 대로 부엌으로", "넋을 놓고 들여다보고", "이튿날 아침이다.", "체면쯤 보아줄 줄 모르고"],
+  "5학년_받아쓰기문장12급": ["쫓는 모양으로", "떡 찧는 솜씨가 괜찮았느냐?", "어찌 된 일인지 어느 날", "왠지...... 조금 무서워지려고", "밤을 새워 거미줄에", "잡히면 안 돼!", "이번엔 해내고 말 테야!", "죽게 내버려 둬.", "괄호로 표현한 부분을 지문", "높임 어휘를 사용하는데"],
+});
+// 영어 낱말 뜻·문장 해석 (영어 교과서 탭 연습 화면에서 영어 위에 작게 보여 줌. 홈 화면에서 '뜻 숨기기'를 고르면 감춤)
+const EN_MEAN = {
+  "hi": "안녕",
+  "hello": "안녕하세요",
+  "bye": "잘 가",
+  "thank": "고마워하다",
+  "you": "너, 당신",
+  "one": "하나, 1",
+  "two": "둘, 2",
+  "three": "셋, 3",
+  "four": "넷, 4",
+  "five": "다섯, 5",
+  "six": "여섯, 6",
+  "ball": "공",
+  "book": "책",
+  "cat": "고양이",
+  "dog": "개",
+  "fan": "선풍기",
+  "hat": "모자",
+  "apple": "사과",
+  "nice": "멋진",
+  "great": "아주 좋은",
+  "look": "보다",
+  "close": "닫다",
+  "come": "오다",
+  "open": "열다",
+  "sit": "앉다",
+  "stand": "서다",
+  "down": "아래로",
+  "up": "위로",
+  "here": "여기",
+  "please": "~해 주세요",
+  "okay": "좋아, 알았어",
+  "sorry": "미안한",
+  "door": "문",
+  "window": "창문",
+  "bee": "벌",
+  "iguana": "이구아나",
+  "carrot": "당근",
+  "orange": "오렌지, 주황색",
+  "potato": "감자",
+  "tomato": "토마토",
+  "lemon": "레몬",
+  "kiwi": "키위",
+  "seven": "일곱, 7",
+  "eight": "여덟, 8",
+  "nine": "아홉, 9",
+  "ten": "열, 10",
+  "good": "좋은",
+  "welcome": "환영받는",
+  "bread": "빵",
+  "chicken": "닭고기, 닭",
+  "fish": "물고기, 생선",
+  "juice": "주스",
+  "milk": "우유",
+  "salad": "샐러드",
+  "like": "좋아하다",
+  "pizza": "피자",
+  "steak": "스테이크",
+  "curry": "카레",
+  "quiz": "퀴즈",
+  "black": "검은색",
+  "blue": "파란색",
+  "green": "초록색",
+  "red": "빨간색",
+  "white": "흰색",
+  "yellow": "노란색",
+  "color": "색깔",
+  "flower": "꽃",
+  "umbrella": "우산",
+  "violin": "바이올린",
+  "box": "상자",
+  "crayon": "크레파스",
+  "eraser": "지우개",
+  "pen": "펜",
+  "pencil": "연필",
+  "ruler": "자",
+  "tape": "테이프",
+  "have": "가지고 있다",
+  "thanks": "고마워",
+  "boat": "배, 보트",
+  "piano": "피아노",
+  "climb": "오르다",
+  "dance": "춤추다",
+  "dive": "다이빙하다",
+  "sing": "노래하다",
+  "skate": "스케이트 타다",
+  "swim": "수영하다",
+  "can": "~할 수 있다",
+  "ski": "스키 타다",
+  "tennis": "테니스",
+  "bear": "곰",
+  "cow": "소",
+  "duck": "오리",
+  "lion": "사자",
+  "pig": "돼지",
+  "tiger": "호랑이",
+  "big": "큰",
+  "small": "작은",
+  "very": "아주, 매우",
+  "baby": "아기",
+  "brother": "남자 형제",
+  "dad": "아빠",
+  "grandma": "할머니",
+  "grandpa": "할아버지",
+  "mom": "엄마",
+  "sister": "여자 형제",
+  "tall": "키가 큰",
+  "pretty": "예쁜",
+  "zebra": "얼룩말",
+  "zoo": "동물원",
+  "cloudy": "흐린",
+  "raining": "비가 오는",
+  "snowing": "눈이 오는",
+  "sunny": "화창한",
+  "windy": "바람 부는",
+  "weather": "날씨",
+  "outside": "밖에, 밖으로",
+  "snowman": "눈사람",
+  "name": "이름",
+  "my": "나의",
+  "morning": "아침, 오전",
+  "afternoon": "오후",
+  "evening": "저녁",
+  "bike": "자전거",
+  "skateboard": "스케이트보드",
+  "ride": "타다",
+  "together": "함께",
+  "bananas": "바나나들",
+  "yes": "네, 응",
+  "no": "아니요",
+  "jam": "잼",
+  "mother": "어머니",
+  "father": "아버지",
+  "teacher": "선생님",
+  "friend": "친구",
+  "meet": "만나다",
+  "fine": "좋은, 괜찮은",
+  "stop": "멈추다",
+  "happy": "행복한",
+  "sad": "슬픈",
+  "angry": "화난",
+  "hungry": "배고픈",
+  "tired": "피곤한",
+  "thirsty": "목마른",
+  "lunch": "점심",
+  "cup": "컵",
+  "bus": "버스",
+  "help": "돕다",
+  "baseball": "야구",
+  "soccer": "축구",
+  "basketball": "농구",
+  "badminton": "배드민턴",
+  "play": "놀다, 경기하다",
+  "sounds": "~처럼 들리다",
+  "cold": "감기, 추운",
+  "sure": "물론",
+  "pink": "분홍색",
+  "run": "달리다",
+  "touch": "만지다",
+  "push": "밀다",
+  "enter": "들어가다",
+  "eat": "먹다",
+  "phone": "전화기",
+  "grass": "잔디",
+  "tent": "텐트",
+  "time": "시간",
+  "breakfast": "아침 식사",
+  "school": "학교",
+  "dinner": "저녁 식사",
+  "bed": "침대",
+  "eleven": "열하나, 11",
+  "twelve": "열둘, 12",
+  "twenty": "스물, 20",
+  "thirty": "서른, 30",
+  "forty": "마흔, 40",
+  "fifty": "쉰, 50",
+  "late": "늦은",
+  "night": "밤",
+  "shoe": "신발",
+  "in": "~ 안에",
+  "on": "~ 위에",
+  "under": "~ 아래에",
+  "desk": "책상",
+  "chair": "의자",
+  "sofa": "소파",
+  "table": "탁자",
+  "jacket": "재킷, 웃옷",
+  "bag": "가방",
+  "watch": "손목시계, 보다",
+  "scarf": "목도리",
+  "basket": "바구니",
+  "know": "알다",
+  "cheese": "치즈",
+  "Monday": "월요일",
+  "Tuesday": "화요일",
+  "Wednesday": "수요일",
+  "Thursday": "목요일",
+  "Friday": "금요일",
+  "Saturday": "토요일",
+  "Sunday": "일요일",
+  "today": "오늘",
+  "class": "수업, 반",
+  "cooking": "요리하기",
+  "drone": "드론",
+  "birthday": "생일",
+  "cap": "야구 모자",
+  "bat": "방망이",
+  "doll": "인형",
+  "brush": "붓, 솔",
+  "robot": "로봇",
+  "pencil case": "필통",
+  "toy car": "장난감 자동차",
+  "shirt": "셔츠",
+  "shop": "가게",
+  "drawing": "그리기",
+  "picture": "그림",
+  "playing": "연주하기, 놀기",
+  "making": "만들기",
+  "cake": "케이크",
+  "cleaning": "청소하기",
+  "room": "방",
+  "sleeping": "자기",
+  "reading": "읽기",
+  "card": "카드",
+  "make": "만들다",
+  "sweater": "스웨터",
+  "belt": "허리띠",
+  "ribbon": "리본",
+  "coat": "외투",
+  "skirt": "치마",
+  "want": "원하다",
+  "much": "많은",
+  "won": "원 (돈 단위)",
+  "kite": "연",
+  "Hi.": "안녕.",
+  "Hello.": "안녕하세요.",
+  "Bye.": "잘 가.",
+  "Thank you.": "고마워.",
+  "Hi, Maya.": "안녕, 마야.",
+  "Hi, Jihu.": "안녕, 지후.",
+  "Hello! I'm Zico.": "안녕! 나는 지코야.",
+  "Hi, I'm Dana.": "안녕, 나는 다나야.",
+  "Hi, Zico. I'm Rio.": "안녕, 지코. 나는 리오야.",
+  "Hello, I'm Jihu.": "안녕, 나는 지후야.",
+  "Hello, Jisu.": "안녕, 지수.",
+  "Hi, Minho.": "안녕, 민호.",
+  "Thank you, Zico!": "고마워, 지코!",
+  "One, two, three, four, five, six.": "하나, 둘, 셋, 넷, 다섯, 여섯.",
+  "Hi, ABCs.": "안녕, 알파벳들아.",
+  "Hello, ABCs.": "안녕, 알파벳들아.",
+  "What's this?": "이것은 뭐니?",
+  "What's that?": "저것은 뭐니?",
+  "It's a ball.": "그것은 공이야.",
+  "It's a book.": "그것은 책이야.",
+  "It's a cat.": "그것은 고양이야.",
+  "It's a dog.": "그것은 개야.",
+  "It's a fan.": "그것은 선풍기야.",
+  "It's a hat.": "그것은 모자야.",
+  "It's nice!": "멋지다!",
+  "Wow, it's nice!": "와, 멋지다!",
+  "Oh, it's nice!": "오, 멋지다!",
+  "Wow, great!": "와, 대단해!",
+  "It's a ball. A drone ball!": "그것은 공이야. 드론 공이야!",
+  "Hi, Goopy. I'm Dana.": "안녕, 구피. 나는 다나야.",
+  "It's a fan. Look.": "그것은 선풍기야. 봐.",
+  "Thank you, Zico.": "고마워, 지코.",
+  "I'm Minu.": "나는 민우야.",
+  "Sit down, please.": "앉아 주세요.",
+  "Stand up, please.": "일어서 주세요.",
+  "Come here, please.": "이리 와 주세요.",
+  "Open the door, please.": "문을 열어 주세요.",
+  "Close the door, please.": "문을 닫아 주세요.",
+  "Sit down.": "앉아.",
+  "Stand up.": "일어서.",
+  "Come here.": "이리 와.",
+  "Okay.": "알았어.",
+  "I'm sorry.": "미안해.",
+  "That's okay.": "괜찮아.",
+  "Oh, I'm sorry.": "오, 미안해.",
+  "Oh, it's a bee!": "오, 벌이다!",
+  "Maya, close the door.": "마야, 문 닫아.",
+  "Lucy, Emma, come here!": "루시, 에마, 이리 와!",
+  "Lucy, stand up, please.": "루시, 일어서 주세요.",
+  "Jia, close the window, please.": "지아, 창문을 닫아 주세요.",
+  "Oh, okay.": "오, 알았어.",
+  "How many carrots?": "당근이 몇 개니?",
+  "Four carrots.": "당근 네 개.",
+  "How many apples?": "사과가 몇 개니?",
+  "Three apples.": "사과 세 개.",
+  "How many oranges?": "오렌지가 몇 개니?",
+  "Five oranges.": "오렌지 다섯 개.",
+  "How many potatoes?": "감자가 몇 개니?",
+  "Ten potatoes.": "감자 열 개.",
+  "How many tomatoes, Jihu?": "토마토가 몇 개니, 지후?",
+  "How many lemons?": "레몬이 몇 개니?",
+  "How many kiwis?": "키위가 몇 개니?",
+  "Five kiwis!": "키위 다섯 개!",
+  "Seven apples.": "사과 일곱 개.",
+  "Nine tomatoes.": "토마토 아홉 개.",
+  "Two oranges.": "오렌지 두 개.",
+  "Three lemons.": "레몬 세 개.",
+  "One, two, three, four, five!": "하나, 둘, 셋, 넷, 다섯!",
+  "Six, seven, eight, nine, ten!": "여섯, 일곱, 여덟, 아홉, 열!",
+  "Thank you, Maya.": "고마워, 마야.",
+  "You're welcome.": "천만에.",
+  "Oh, thank you.": "오, 고마워.",
+  "Good!": "좋아!",
+  "Do you like salad?": "너는 샐러드를 좋아하니?",
+  "Yes, I do.": "응, 좋아해.",
+  "No, I don't.": "아니, 안 좋아해.",
+  "I like salad.": "나는 샐러드를 좋아해.",
+  "I don't like salad.": "나는 샐러드를 좋아하지 않아.",
+  "Do you like bread?": "너는 빵을 좋아하니?",
+  "Do you like chicken?": "너는 닭고기를 좋아하니?",
+  "Do you like fish?": "너는 생선을 좋아하니?",
+  "Do you like milk?": "너는 우유를 좋아하니?",
+  "Do you like juice?": "너는 주스를 좋아하니?",
+  "I like chicken.": "나는 닭고기를 좋아해.",
+  "I don't like fish.": "나는 생선을 좋아하지 않아.",
+  "I like milk.": "나는 우유를 좋아해.",
+  "I don't like juice.": "나는 주스를 좋아하지 않아.",
+  "I like fish. I like potatoes, too.": "나는 생선을 좋아해. 감자도 좋아해.",
+  "I like bread, too.": "나는 빵도 좋아해.",
+  "I like juice. How about you, Jihu?": "나는 주스를 좋아해. 너는 어때, 지후?",
+  "I don't like juice. I like milk.": "나는 주스를 좋아하지 않아. 나는 우유를 좋아해.",
+  "Oh, I like pizza! Do you like pizza?": "오, 나는 피자를 좋아해! 너는 피자를 좋아하니?",
+  "No, I don't. I like steak.": "아니, 안 좋아해. 나는 스테이크를 좋아해.",
+  "I like curry. Do you like curry?": "나는 카레를 좋아해. 너는 카레를 좋아하니?",
+  "Yes, I do. I like salad, too.": "응, 좋아해. 나는 샐러드도 좋아해.",
+  "Curry and bread.": "카레와 빵.",
+  "What color is it?": "그것은 무슨 색이니?",
+  "It's red.": "빨간색이야.",
+  "It's orange.": "주황색이야.",
+  "It's yellow.": "노란색이야.",
+  "It's green.": "초록색이야.",
+  "It's blue.": "파란색이야.",
+  "It's white.": "흰색이야.",
+  "It's black.": "검은색이야.",
+  "Look at the flower.": "꽃을 봐.",
+  "Look at the umbrella.": "우산을 봐.",
+  "Oh, it's green!": "오, 초록색이네!",
+  "Wow! It's yellow.": "와! 노란색이야.",
+  "Look. What color is it?": "봐. 그것은 무슨 색이니?",
+  "Now, what color is it?": "자, 그것은 무슨 색이니?",
+  "Oh, it's white.": "오, 흰색이네.",
+  "Red, yellow, blue. Three colors!": "빨강, 노랑, 파랑. 세 가지 색!",
+  "Orange! It's orange!": "주황색! 주황색이야!",
+  "Do you have a pencil?": "너는 연필을 가지고 있니?",
+  "I have a pencil.": "나는 연필을 가지고 있어.",
+  "I don't have a pencil.": "나는 연필을 가지고 있지 않아.",
+  "Do you have a pen?": "너는 펜을 가지고 있니?",
+  "Do you have an eraser?": "너는 지우개를 가지고 있니?",
+  "Do you have a ruler?": "너는 자를 가지고 있니?",
+  "Do you have a crayon?": "너는 크레파스를 가지고 있니?",
+  "I have a ruler.": "나는 자를 가지고 있어.",
+  "I have an eraser.": "나는 지우개를 가지고 있어.",
+  "I have a crayon.": "나는 크레파스를 가지고 있어.",
+  "I have a pen. Here.": "나는 펜을 가지고 있어. 여기 있어.",
+  "I don't have a ruler.": "나는 자를 가지고 있지 않아.",
+  "I don't have a crayon.": "나는 크레파스를 가지고 있지 않아.",
+  "I have tape. Here.": "나는 테이프를 가지고 있어. 여기 있어.",
+  "Ella, do you have a crayon?": "엘라, 너는 크레파스를 가지고 있니?",
+  "Ella, do you have a pen?": "엘라, 너는 펜을 가지고 있니?",
+  "Yes, I do. I have a pen, too.": "응, 있어. 나도 펜을 가지고 있어.",
+  "Do you have an eraser, too?": "너는 지우개도 가지고 있니?",
+  "Oh, I like it.": "오, 마음에 들어.",
+  "Thanks, Dana.": "고마워, 다나.",
+  "Thanks.": "고마워.",
+  "Can you swim?": "너는 수영할 수 있니?",
+  "Yes, I can.": "응, 할 수 있어.",
+  "No, I can't.": "아니, 할 수 없어.",
+  "I can swim.": "나는 수영할 수 있어.",
+  "I can't swim.": "나는 수영할 수 없어.",
+  "Can you dive?": "너는 다이빙할 수 있니?",
+  "Can you dance?": "너는 춤출 수 있니?",
+  "Can you climb?": "너는 오를 수 있니?",
+  "Can you skate?": "너는 스케이트를 탈 수 있니?",
+  "Can you sing?": "너는 노래할 수 있니?",
+  "I can skate.": "나는 스케이트를 탈 수 있어.",
+  "I can dance.": "나는 춤출 수 있어.",
+  "I can climb!": "나는 오를 수 있어!",
+  "I can't dive.": "나는 다이빙할 수 없어.",
+  "I can't climb.": "나는 오를 수 없어.",
+  "I can't sing. I'm sorry.": "나는 노래할 수 없어. 미안해.",
+  "Can you swim, Jihu?": "너는 수영할 수 있니, 지후?",
+  "No, I can't. How about you?": "아니, 할 수 없어. 너는 어때?",
+  "Look at Dana. Jake, you can do it!": "다나를 봐. 제이크, 너는 할 수 있어!",
+  "Look at the skates! Can you skate?": "스케이트를 봐! 너는 스케이트를 탈 수 있니?",
+  "That's okay. Can you dance?": "괜찮아. 너는 춤출 수 있니?",
+  "Yes, I can. I can dive, too.": "응, 할 수 있어. 나는 다이빙도 할 수 있어.",
+  "Look! Can you dance?": "봐! 너는 춤출 수 있니?",
+  "Can you ski?": "너는 스키를 탈 수 있니?",
+  "It's big.": "그것은 커.",
+  "It's small.": "그것은 작아.",
+  "Is it a bear?": "그것은 곰이니?",
+  "Yes, it is.": "응, 맞아.",
+  "No, it isn't.": "아니, 그렇지 않아.",
+  "Look at the tiger!": "호랑이를 봐!",
+  "Look! It's a bear!": "봐! 곰이야!",
+  "It's very big!": "그것은 아주 커!",
+  "Oh, it's small!": "오, 작다!",
+  "Look! It's a pig.": "봐! 돼지야.",
+  "Look! It's a cow.": "봐! 소야.",
+  "Look at the duck.": "오리를 봐.",
+  "Look at the cow.": "소를 봐.",
+  "Look at the pig.": "돼지를 봐.",
+  "It's a lion.": "그것은 사자야.",
+  "Is it a cow?": "그것은 소니?",
+  "Is it a chicken?": "그것은 닭이니?",
+  "Is it a pig?": "그것은 돼지니?",
+  "Is it a cat?": "그것은 고양이니?",
+  "Is it a tiger?": "그것은 호랑이니?",
+  "Oh, it's a duck.": "오, 오리구나.",
+  "No, it isn't. It's a duck.": "아니, 그렇지 않아. 그것은 오리야.",
+  "No, it isn't. It's a lion.": "아니, 그렇지 않아. 그것은 사자야.",
+  "No, it isn't. It's a baby bear.": "아니, 그렇지 않아. 그것은 아기 곰이야.",
+  "Wow, it's very small!": "와, 아주 작다!",
+  "Six pigs!": "돼지 여섯 마리!",
+  "Who is he?": "그는 누구니?",
+  "Who is she?": "그녀는 누구니?",
+  "He's my dad.": "그는 우리 아빠야.",
+  "She's my mom.": "그녀는 우리 엄마야.",
+  "He's my brother.": "그는 내 남동생(형, 오빠)이야.",
+  "She's my sister.": "그녀는 내 여동생(누나, 언니)이야.",
+  "He's my grandpa.": "그는 우리 할아버지야.",
+  "She's my grandma.": "그녀는 우리 할머니야.",
+  "He's tall.": "그는 키가 커.",
+  "She's pretty.": "그녀는 예뻐.",
+  "He's very tall!": "그는 키가 아주 커!",
+  "She's very pretty.": "그녀는 아주 예뻐.",
+  "He's my brother. Oh, he's tall.": "그는 내 남동생이야. 오, 키가 크구나.",
+  "She's my sister. Oh, she's pretty.": "그녀는 내 여동생이야. 오, 예쁘구나.",
+  "Oh, she's pretty. Who is she?": "오, 그녀는 예쁘다. 그녀는 누구니?",
+  "He's tall. Who is he?": "그는 키가 커. 그는 누구니?",
+  "Maya, kick the ball, please.": "마야, 공을 차 주세요.",
+  "This is for you.": "이것은 너를 위한 거야.",
+  "Yes, I do. I like macarons.": "응, 좋아해. 나는 마카롱을 좋아해.",
+  "How's the weather?": "날씨가 어때?",
+  "It's sunny.": "화창해.",
+  "It's windy.": "바람이 불어.",
+  "It's raining.": "비가 와.",
+  "It's snowing.": "눈이 와.",
+  "It's cloudy.": "흐려.",
+  "Let's go outside.": "밖에 나가자.",
+  "Okay. Let's go!": "좋아. 가자!",
+  "Great! Let's go outside!": "좋아! 밖에 나가자!",
+  "Oh, good. Let's go outside.": "오, 좋아. 밖에 나가자.",
+  "Oh, is it a snowman?": "오, 그것은 눈사람이니?",
+  "Yes, it is. Do you have a carrot, Zico?": "응, 맞아. 너는 당근을 가지고 있니, 지코?",
+  "How's the weather, Jihu?": "날씨가 어때, 지후?",
+  "It's raining. Do you have an umbrella?": "비가 와. 너는 우산을 가지고 있니?",
+  "Judy, how's the weather?": "주디, 날씨가 어때?",
+  "It's snowing. Let's go outside.": "눈이 와. 밖에 나가자.",
+  "Oh, no!": "오, 이런!",
+  "What's your name?": "너의 이름은 뭐니?",
+  "My name is Sally.": "내 이름은 샐리야.",
+  "Hi, I'm Jihu.": "안녕, 나는 지후야.",
+  "Hi, Sally. My name is Zico.": "안녕, 샐리. 내 이름은 지코야.",
+  "Hello, I'm Zico.": "안녕, 나는 지코야.",
+  "Hi, Zico. My name is Sam.": "안녕, 지코. 내 이름은 샘이야.",
+  "Good morning.": "좋은 아침이에요. (오전 인사)",
+  "Good afternoon.": "안녕하세요. (오후 인사)",
+  "Good evening.": "안녕하세요. (저녁 인사)",
+  "Good morning, Jihu.": "좋은 아침이야, 지후.",
+  "Good afternoon, Maya.": "안녕, 마야. (오후 인사)",
+  "Good morning, Mr. Han.": "좋은 아침이에요, 한 선생님.",
+  "Is it a bike?": "그것은 자전거니?",
+  "Hi, I'm Maya.": "안녕, 나는 마야야.",
+  "Can you ride a skateboard?": "너는 스케이트보드를 탈 수 있니?",
+  "Great! Let's ride together.": "좋아! 함께 타자.",
+  "My name is Ted.": "내 이름은 테드야.",
+  "Do you like bananas?": "너는 바나나를 좋아하니?",
+  "Yes, I do. Thank you.": "응, 좋아해. 고마워.",
+  "My name is Ann.": "내 이름은 앤이야.",
+  "My name is Wendy.": "내 이름은 웬디야.",
+  "My name is John.": "내 이름은 존이야.",
+  "I'm Jisu.": "나는 지수야.",
+  "It's me, Peter Pan!": "나야, 피터 팬이야!",
+  "Oh, thank you, Peter Pan.": "오, 고마워, 피터 팬.",
+  "Let's go!": "가자!",
+  "Good afternoon, Sam.": "안녕, 샘. (오후 인사)",
+  "Oh, he's my dad.": "오, 그는 우리 아빠야.",
+  "This is my friend.": "이 아이는 내 친구야.",
+  "Nice to meet you.": "만나서 반가워.",
+  "Nice to meet you, too.": "나도 만나서 반가워.",
+  "How are you?": "어떻게 지내니?",
+  "I'm fine.": "나는 잘 지내.",
+  "I'm fine. How are you?": "나는 잘 지내. 너는 어떻게 지내니?",
+  "I'm great, thanks.": "나는 아주 좋아, 고마워.",
+  "I'm good, thanks.": "나는 좋아, 고마워.",
+  "I'm good. How are you?": "나는 좋아. 너는 어떻게 지내니?",
+  "This is my mother.": "이분은 우리 어머니야.",
+  "This is my father.": "이분은 우리 아버지야.",
+  "This is my teacher.": "이분은 우리 선생님이야.",
+  "This is my dad.": "이분은 우리 아빠야.",
+  "This is my mom.": "이분은 우리 엄마야.",
+  "Dad, this is Jihu. Jihu, this is my dad.": "아빠, 이 아이는 지후예요. 지후야, 이분은 우리 아빠야.",
+  "Nice to meet you, Jihu.": "만나서 반가워, 지후.",
+  "Sally, this is my friend, Ella.": "샐리, 이 아이는 내 친구 엘라야.",
+  "Good morning, Mr. Green.": "좋은 아침이에요, 그린 선생님.",
+  "Good morning, Dana. How are you?": "좋은 아침, 다나. 어떻게 지내니?",
+  "Mr. Green, this is my mother.": "그린 선생님, 이분은 우리 어머니예요.",
+  "Oh, you can fly! What's your name?": "오, 너는 날 수 있구나! 너의 이름은 뭐니?",
+  "My name is Zico.": "내 이름은 지코야.",
+  "Nice to meet you, Zico.": "만나서 반가워, 지코.",
+  "Ubin, this is my father.": "우빈, 이분은 우리 아버지야.",
+  "Hi, Ted! How are you?": "안녕, 테드! 어떻게 지내니?",
+  "Ted, this is my mother.": "테드, 이분은 우리 어머니야.",
+  "This is my friend, Minji.": "이 아이는 내 친구 민지야.",
+  "Tom, this is my mom.": "톰, 이분은 우리 엄마야.",
+  "Mr. White, this is my mother.": "화이트 선생님, 이분은 우리 어머니예요.",
+  "Nice to meet you, Mr. White.": "만나서 반가워요, 화이트 선생님.",
+  "Grandpa, this is my friend, Aloise.": "할아버지, 이 아이는 내 친구 알루아예요.",
+  "Oh, no! My hat!": "오, 이런! 내 모자!",
+  "Are you happy?": "너는 행복하니?",
+  "Yes, I am.": "응, 그래.",
+  "No, I'm not.": "아니, 그렇지 않아.",
+  "Me, too.": "나도 그래.",
+  "Are you sad?": "너는 슬프니?",
+  "Are you angry?": "너는 화났니?",
+  "Are you hungry?": "너는 배고프니?",
+  "Are you tired?": "너는 피곤하니?",
+  "Are you thirsty?": "너는 목마르니?",
+  "I'm happy.": "나는 행복해.",
+  "I'm sad.": "나는 슬퍼.",
+  "I'm hungry.": "나는 배고파.",
+  "I'm thirsty.": "나는 목말라.",
+  "I'm happy, too.": "나도 행복해.",
+  "Are you happy now?": "너는 이제 행복하니?",
+  "Yes, I am. I'm happy. Thank you.": "응, 그래. 나는 행복해. 고마워.",
+  "Yes, I am. I'm very happy.": "응, 그래. 나는 아주 행복해.",
+  "Are you tired, Mom?": "엄마, 피곤하세요?",
+  "Yes, I am. I'm tired.": "응, 그래. 나는 피곤해.",
+  "Are you hungry, Maya?": "너는 배고프니, 마야?",
+  "Let's have lunch.": "점심 먹자.",
+  "Lucy, are you hungry?": "루시, 너는 배고프니?",
+  "No, I'm not. I'm thirsty.": "아니, 그렇지 않아. 나는 목말라.",
+  "No, I'm not. I'm sad.": "아니, 그렇지 않아. 나는 슬퍼.",
+  "No, I'm not. It's okay.": "아니, 그렇지 않아. 괜찮아.",
+  "I'm sorry. Are you angry?": "미안해. 너는 화났니?",
+  "Maya, watch out!": "마야, 조심해!",
+  "Do you like birds?": "너는 새를 좋아하니?",
+  "Look at the fish!": "물고기를 봐!",
+  "I can help you.": "내가 너를 도와줄 수 있어.",
+  "Hi, Mr. Tree. This is my friend, Jenny.": "안녕하세요, 나무 아저씨. 이 아이는 내 친구 제니예요.",
+  "Let's play soccer.": "축구하자.",
+  "Sounds good.": "좋아.",
+  "Sorry, I can't.": "미안해, 나는 할 수 없어.",
+  "That's too bad.": "그거 안됐다.",
+  "Let's play baseball.": "야구하자.",
+  "Let's play basketball.": "농구하자.",
+  "Let's play badminton.": "배드민턴 치자.",
+  "Rio, do you like baseball?": "리오, 너는 야구를 좋아하니?",
+  "Great! Let's play baseball.": "좋아! 야구하자.",
+  "Sorry, I can't. I have a piano lesson.": "미안해, 나는 할 수 없어. 나는 피아노 수업이 있어.",
+  "Can you play basketball?": "너는 농구를 할 수 있니?",
+  "Good. Let's play basketball.": "좋아. 농구하자.",
+  "Jihu! Zico! Let's play basketball.": "지후! 지코! 농구하자.",
+  "Sorry, I can't. I have a cold.": "미안해, 나는 할 수 없어. 나는 감기에 걸렸어.",
+  "That's too bad. How about you, Zico?": "그거 안됐다. 너는 어때, 지코?",
+  "Sure, let's play together.": "물론이지, 함께 하자.",
+  "Do you like soccer?": "너는 축구를 좋아하니?",
+  "Great! Let's play soccer.": "좋아! 축구하자.",
+  "Oh, that's too bad.": "오, 그거 안됐다.",
+  "Hi, Jake. How are you?": "안녕, 제이크. 어떻게 지내니?",
+  "Can you play baseball?": "너는 야구를 할 수 있니?",
+  "Do you like badminton?": "너는 배드민턴을 좋아하니?",
+  "Sure, I can.": "물론, 할 수 있어.",
+  "Great! Let's play badminton.": "좋아! 배드민턴 치자.",
+  "Don't run.": "뛰지 마.",
+  "Don't touch.": "만지지 마.",
+  "Don't sit here.": "여기에 앉지 마.",
+  "Don't push.": "밀지 마.",
+  "Don't enter.": "들어가지 마.",
+  "Don't eat here.": "여기서 먹지 마.",
+  "Sorry.": "미안해.",
+  "Don't use the phone, please.": "전화기를 쓰지 마세요.",
+  "Put the can here.": "깡통을 여기에 놓아.",
+  "Everyone, line up, please.": "모두, 줄을 서 주세요.",
+  "Please don't push, Maya.": "밀지 마, 마야.",
+  "Don't enter the grass, Rio.": "잔디에 들어가지 마, 리오.",
+  "Oh, no! Zico, don't do that.": "오, 이런! 지코, 그러지 마.",
+  "Oh, it's a cloud.": "오, 구름이다.",
+  "Now, let's eat together.": "자, 함께 먹자.",
+  "Look at me! I can fly.": "나를 봐! 나는 날 수 있어.",
+  "Watch out! Don't run.": "조심해! 뛰지 마.",
+  "Don't do that. Put the bottle here.": "그러지 마. 병을 여기에 놓아.",
+  "What time is it?": "몇 시니?",
+  "It's eleven twenty.": "11시 20분이야.",
+  "It's time for school.": "학교 갈 시간이야.",
+  "It's time for lunch.": "점심 먹을 시간이야.",
+  "It's time for bed.": "잘 시간이야.",
+  "It's time for dinner.": "저녁 먹을 시간이야.",
+  "It's six o'clock.": "6시 정각이야.",
+  "It's nine thirty.": "9시 30분이야.",
+  "It's seven ten.": "7시 10분이야.",
+  "It's ten forty.": "10시 40분이야.",
+  "It's eight twenty.": "8시 20분이야.",
+  "It's eleven fifty.": "11시 50분이야.",
+  "It's eleven o'clock.": "11시 정각이야.",
+  "It's twelve ten.": "12시 10분이야.",
+  "It's one twenty.": "1시 20분이야.",
+  "It's five thirty.": "5시 30분이야.",
+  "It's ten o'clock.": "10시 정각이야.",
+  "I like drones. What time is it?": "나는 드론을 좋아해. 몇 시니?",
+  "Oh, I'm hungry. What time is it?": "오, 배고파. 몇 시니?",
+  "Jake, what time is it there?": "제이크, 거기는 몇 시니?",
+  "It's twelve ten. It's time for lunch.": "12시 10분이야. 점심 먹을 시간이야.",
+  "Maya, it's late. Go to bed, please.": "마야, 늦었어. 자러 가렴.",
+  "Oh, it's time for bed. Good night, Maya!": "오, 잘 시간이다. 잘 자, 마야!",
+  "Lucy, it's time for school.": "루시, 학교 갈 시간이야.",
+  "Oh, I'm late.": "오, 늦었다.",
+  "Kate, it's time for breakfast.": "케이트, 아침 먹을 시간이야.",
+  "Okay. Let's have lunch.": "좋아. 점심 먹자.",
+  "Let's dance together.": "함께 춤추자.",
+  "Where is my shoe?": "내 신발은 어디에 있니?",
+  "It's under the table.": "탁자 아래에 있어.",
+  "I don't know.": "나는 몰라.",
+  "It's in the cup.": "컵 안에 있어.",
+  "It's on the desk.": "책상 위에 있어.",
+  "It's under the chair.": "의자 아래에 있어.",
+  "It's in the box.": "상자 안에 있어.",
+  "It's on the sofa.": "소파 위에 있어.",
+  "It's on the bed.": "침대 위에 있어.",
+  "It's under the desk.": "책상 아래에 있어.",
+  "It's on the table.": "탁자 위에 있어.",
+  "Where is my bag?": "내 가방은 어디에 있니?",
+  "Where is my watch?": "내 손목시계는 어디에 있니?",
+  "Where is my jacket?": "내 재킷은 어디에 있니?",
+  "Where is my scarf?": "내 목도리는 어디에 있니?",
+  "Where is my basket?": "내 바구니는 어디에 있니?",
+  "Where is my hat?": "내 모자는 어디에 있니?",
+  "Where is my phone?": "내 전화기는 어디에 있니?",
+  "Dad, where is my jacket?": "아빠, 내 재킷은 어디에 있어요?",
+  "Look! It's over there!": "봐! 저기 있어!",
+  "Oh, it's over there.": "오, 저기 있네.",
+  "Hurry up, Ted.": "서둘러, 테드.",
+  "Thanks, Dad.": "고마워요, 아빠.",
+  "Thanks, Mom.": "고마워요, 엄마.",
+  "What time is it now?": "지금 몇 시니?",
+  "It's four twenty.": "4시 20분이야.",
+  "Where is my cheese?": "내 치즈는 어디에 있니?",
+  "What day is it today?": "오늘은 무슨 요일이니?",
+  "It's Sunday.": "일요일이야.",
+  "It's Monday.": "월요일이야.",
+  "It's Tuesday.": "화요일이야.",
+  "It's Wednesday.": "수요일이야.",
+  "It's Thursday.": "목요일이야.",
+  "It's Friday.": "금요일이야.",
+  "It's Saturday.": "토요일이야.",
+  "I have a cooking class.": "나는 요리 수업이 있어.",
+  "We have a drone class today.": "우리는 오늘 드론 수업이 있어.",
+  "Good! I have a drone class.": "좋아! 나는 드론 수업이 있어.",
+  "Sorry, I can't. I have a drone class.": "미안해, 나는 할 수 없어. 나는 드론 수업이 있어.",
+  "Oh, I have a baseball class.": "오, 나는 야구 수업이 있어.",
+  "Great! Let's watch the play.": "좋아! 연극을 보자.",
+  "It's Tuesday. We can make a cookie house!": "화요일이야. 우리는 과자 집을 만들 수 있어!",
+  "No, it's Wednesday today.": "아니, 오늘은 수요일이야.",
+  "Zico, what day is it today?": "지코, 오늘은 무슨 요일이니?",
+  "Jihu, let's play basketball.": "지후, 농구하자.",
+  "Yay! It's Sunday!": "야호! 일요일이다!",
+  "I'm happy now.": "나는 이제 행복해.",
+  "Really? I like soccer.": "정말? 나는 축구를 좋아해.",
+  "I'm hungry. What day is it today?": "나는 배고파. 오늘은 무슨 요일이니?",
+  "Is this your cap?": "이것은 너의 모자니?",
+  "My cap is yellow.": "내 모자는 노란색이야.",
+  "My cap is red.": "내 모자는 빨간색이야.",
+  "My cap is blue.": "내 모자는 파란색이야.",
+  "My bat is blue.": "내 방망이는 파란색이야.",
+  "My bat is green.": "내 방망이는 초록색이야.",
+  "My doll is big.": "내 인형은 커.",
+  "My doll is small.": "내 인형은 작아.",
+  "My brush is small.": "내 붓은 작아.",
+  "My robot is blue.": "내 로봇은 파란색이야.",
+  "My toy car is big.": "내 장난감 자동차는 커.",
+  "My toy car is small.": "내 장난감 자동차는 작아.",
+  "Maya, is this your pencil case?": "마야, 이것은 너의 필통이니?",
+  "Oh, it's a pencil case.": "오, 그것은 필통이구나.",
+  "Is that your toy car?": "저것은 너의 장난감 자동차니?",
+  "Is that your robot?": "저것은 너의 로봇이니?",
+  "Is this your brush?": "이것은 너의 붓이니?",
+  "Is this your bat?": "이것은 너의 방망이니?",
+  "Is this your doll?": "이것은 너의 인형이니?",
+  "No, it isn't. My bottle is small.": "아니, 그렇지 않아. 내 병은 작아.",
+  "No, it isn't. My brush is big.": "아니, 그렇지 않아. 내 붓은 커.",
+  "No, it isn't. My pencil case is blue.": "아니, 그렇지 않아. 내 필통은 파란색이야.",
+  "Yes, it is. Thanks, Emma.": "응, 맞아. 고마워, 에마.",
+  "Oh, yes, it is. Thank you.": "오, 응, 맞아. 고마워.",
+  "Where is my cap?": "내 모자는 어디에 있니?",
+  "I can't find my bat.": "나는 내 방망이를 찾을 수 없어.",
+  "I don't know. Is this your cap?": "나는 몰라. 이것은 너의 모자니?",
+  "Look! It's raining.": "봐! 비가 와.",
+  "I have an umbrella.": "나는 우산을 가지고 있어.",
+  "What are you doing?": "너는 무엇을 하고 있니?",
+  "I'm cooking.": "나는 요리하고 있어.",
+  "I'm drawing a picture.": "나는 그림을 그리고 있어.",
+  "I'm playing the piano.": "나는 피아노를 치고 있어.",
+  "I'm making a cake.": "나는 케이크를 만들고 있어.",
+  "I'm cleaning the room.": "나는 방을 청소하고 있어.",
+  "I'm sleeping.": "나는 자고 있어.",
+  "I'm reading a book.": "나는 책을 읽고 있어.",
+  "I'm cleaning the house.": "나는 집을 청소하고 있어.",
+  "I'm making a doll.": "나는 인형을 만들고 있어.",
+  "What are you doing, Mom?": "엄마, 무엇을 하고 계세요?",
+  "Mina, what are you doing?": "미나, 너는 무엇을 하고 있니?",
+  "Good morning. What are you doing?": "좋은 아침. 너는 무엇을 하고 있니?",
+  "I'm cooking. It's Mom's birthday today.": "나는 요리하고 있어. 오늘은 엄마 생신이야.",
+  "Where is Mom? What is she doing?": "엄마는 어디 계시니? 엄마는 무엇을 하고 계시니?",
+  "Shhh! She's sleeping.": "쉿! 엄마는 주무시고 계셔.",
+  "He's making a birthday card.": "그는 생일 카드를 만들고 있어.",
+  "Happy Birthday, Mom!": "생신 축하해요, 엄마!",
+  "Oh, thank you. I'm very happy.": "오, 고마워. 나는 아주 행복해.",
+  "What is he doing?": "그는 무엇을 하고 있니?",
+  "He's making a cake.": "그는 케이크를 만들고 있어.",
+  "Look at your dad. What is he doing?": "너의 아빠를 봐. 그는 무엇을 하고 계시니?",
+  "He's sleeping.": "그는 자고 있어.",
+  "Look at Tom. What is he doing?": "톰을 봐. 그는 무엇을 하고 있니?",
+  "He's cleaning the room.": "그는 방을 청소하고 있어.",
+  "He's drawing a picture.": "그는 그림을 그리고 있어.",
+  "He's reading a book.": "그는 책을 읽고 있어.",
+  "Where is John? What is he doing?": "존은 어디 있니? 그는 무엇을 하고 있니?",
+  "No, he's cleaning the room.": "아니, 그는 방을 청소하고 있어.",
+  "How much is it?": "그것은 얼마예요?",
+  "It's 700 won.": "700원이에요.",
+  "I want this coat.": "나는 이 외투를 원해요.",
+  "I want this kite.": "나는 이 연을 원해요.",
+  "I want this belt.": "나는 이 허리띠를 원해요.",
+  "I want this skirt.": "나는 이 치마를 원해요.",
+  "I want this shirt.": "나는 이 셔츠를 원해요.",
+  "I want this sweater.": "나는 이 스웨터를 원해요.",
+  "I want this ribbon.": "나는 이 리본을 원해요.",
+  "I like this belt.": "나는 이 허리띠가 마음에 들어요.",
+  "I like this coat.": "나는 이 외투가 마음에 들어요.",
+  "It's 600 won.": "600원이에요.",
+  "It's 3,000 won.": "3,000원이에요.",
+  "It's 5,000 won.": "5,000원이에요.",
+  "It's 900 won.": "900원이에요.",
+  "It's 7,000 won.": "7,000원이에요.",
+  "I want this shirt. How much is it?": "나는 이 셔츠를 원해요. 얼마예요?",
+  "I want this sweater. How much is it?": "나는 이 스웨터를 원해요. 얼마예요?",
+  "I want this ribbon. How much is it?": "나는 이 리본을 원해요. 얼마예요?",
+  "I like this coat. How much is it?": "나는 이 외투가 마음에 들어요. 얼마예요?",
+  "Oh, it's pretty. I want this sweater.": "오, 예쁘다. 나는 이 스웨터를 원해요.",
+  "Look! I want this skirt, Mom.": "봐요! 나는 이 치마를 원해요, 엄마.",
+  "Look at the belt. I like it.": "허리띠를 봐. 마음에 들어.",
+  "Do you like the skirt?": "너는 그 치마가 마음에 드니?",
+  "Yes, I do. How much is it?": "응, 마음에 들어. 얼마예요?",
+  "Really? That's great!": "정말? 정말 좋다!",
+  "That's great. Here you are.": "정말 좋네요. 여기 있어요.",
+  "I'm making hot chocolate.": "나는 핫초코를 만들고 있어.",
+  "Oh, we have a party today!": "오, 우리는 오늘 파티가 있어!",
+  "I'm making a skirt. I'm making a ribbon, too.": "나는 치마를 만들고 있어. 리본도 만들고 있어.",
+  "Wow, she's pretty!": "와, 그녀는 예쁘다!"
+};
+// 학년 전체 섞기: 그 학년 1~11단원의 낱말·문장을 모두 모아 섞어서 냄 (단계 이름 예: "4학년_영어전체낱말")
+const EN_MIX = Object.keys(EN_TEXTBOOK).map(g => {
+  const all = t => [...new Set(EN_TEXTBOOK[g].flatMap(l => l[t]))];
+  MODULES[g + "_영어전체낱말"] = all("words");
+  MODULES[g + "_영어전체문장"] = all("sentences");
+  return {grade: g, wordKey: g + "_영어전체낱말", sentKey: g + "_영어전체문장", nw: MODULES[g + "_영어전체낱말"].length, ns: MODULES[g + "_영어전체문장"].length};
+});
+const EN_META = [
+  ...EN_MIX.flatMap(e => [{key: e.wordKey, name: `${e.grade} 영어 전체 섞기 · 낱말`}, {key: e.sentKey, name: `${e.grade} 영어 전체 섞기 · 문장`}]),
+  ...ENGLISH.flatMap(e => [
+  {key: e.wordKey, name: `${e.grade} 영어 ${e.lesson}단원 낱말 · ${e.title}`},
+  {key: e.sentKey, name: `${e.grade} 영어 ${e.lesson}단원 문장 · ${e.title}`}
+])];
+let enMean = store("taja_enmean") !== "off";   // 영어 뜻 보이기(기본) / 숨기기 — 이 기기에 기억됨
+
+/* =====================================================================
+   2. 공통 도구
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = sec => Math.floor(sec/60) + ":" + String(Math.floor(sec%60)).padStart(2,"0");
+const hasGas = () => typeof google !== "undefined" && google.script && google.script.run;
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+
+/* 한글 글자를 실제 자판 누름 수로 바꾸기 (타수 계산용)
+   - 초성 1타, 중성 1~2타(ㅘ·ㅙ 등 겹모음 2타), 종성 0~2타(ㄳ·ㄺ 등 겹받침 2타)
+   - 그 밖의 글자(영어·숫자·문장부호·띄어쓰기)는 1타 */
+const DOUBLE_V = new Set([9,10,11,14,15,16,19]);           // ㅘㅙㅚㅝㅞㅟㅢ
+const DOUBLE_F = new Set([3,5,6,9,10,11,12,13,14,15,18]);   // ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ
+function strokes(text){
+  let n = 0;
+  for (const ch of text){
+    const c = ch.charCodeAt(0) - 0xAC00;
+    if (c < 0 || c > 11171){ n += 1; continue; }
+    const v = Math.floor(c / 28) % 21, f = c % 28;
+    n += 1 + (DOUBLE_V.has(v) ? 2 : 1) + (f === 0 ? 0 : (DOUBLE_F.has(f) ? 2 : 1));
+  }
+  return n;
+}
+
+/* =====================================================================
+   3. 실시간 전송 (Firebase) — 실패해도 연습은 그대로 됩니다
+   ===================================================================== */
+const Live = {
+  fb: null, db: null, path: "", lastSig: "", lastAt: 0,
+  async init(){
+    try{
+      // 주의: Apps Script가 백틱 문자열 속 주소를 잘라 버리므로 큰따옴표 문자열로 이어 붙임
+      const base = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
+      const app = await import(base + "firebase-app.js");
+      const d = await import(base + "firebase-database.js");
+      this.fb = d; this.db = d.getDatabase(app.initializeApp(FIREBASE_CONFIG));
+    }catch(e){ console.warn("실시간 전송 연결 실패:", e); }
+  },
+  setStudent(s){
+    if (!this.db) return;
+    const path = `live/${s.grade}/${s.cls}/${s.name}`;
+    if (path === this.path) return;
+    if (this.path) this.fb.update(this.fb.ref(this.db, this.path), {state:"offline"}).catch(()=>{});
+    this.path = path; this.lastSig = "";
+    this.fb.onDisconnect(this.fb.ref(this.db, path + "/state")).set("offline").catch(()=>{});
+  },
+  send(data, force){
+    if (!this.db || !this.path) return;
+    const sig = JSON.stringify(data), now = Date.now();
+    if (!force && sig === this.lastSig && now - this.lastAt < 10000) return;   // 바뀐 게 없으면 10초마다만
+    this.lastSig = sig; this.lastAt = now;
+    this.fb.set(this.fb.ref(this.db, this.path), {...data, updatedAt: this.fb.serverTimestamp()})
+      .catch(e => console.warn("실시간 전송 실패:", e));
+  }
+};
+
+/* =====================================================================
+   4. 홈 화면
+   ===================================================================== */
+let ROSTER = {}, APP_URL = "", tab = "basic";
+const student = {grade:"", cls:"", name:""};
+
+function fillSelect(el, items, placeholder, value){
+  el.innerHTML = `<option value="">${placeholder}</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  if (value && items.includes(value)) el.value = value;
+}
+function refreshNames(){
+  const g = $("sel-grade").value, c = $("sel-class").value;
+  const names = (ROSTER[g] && ROSTER[g][c]) ? ROSTER[g][c] : [];
+  fillSelect($("sel-name"), names, names.length ? "이름 선택" : "명단 없음", store("taja_name"));
+  pickStudent();
+}
+function pickStudent(){
+  student.grade = $("sel-grade").value; student.cls = $("sel-class").value; student.name = $("sel-name").value;
+  store("taja_grade", student.grade); store("taja_class", student.cls);
+  if (student.name){ store("taja_name", student.name); $("warn").textContent = ""; }
+  $("hello").textContent = student.name ? student.name + ", 오늘도 신나게! 🎈" : "";
+  if (student.name){ Live.setStudent(student); Live.send(liveData("home")); }
+  loadPasses();
+}
+function loadPasses(){
+  PASSED = {}; renderStages();
+  if (!student.name || !hasGas()) return;
+  const who = student.name;
+  google.script.run.withSuccessHandler(p => { if (who === student.name){ PASSED = p || {}; renderStages(); } })
+    .getMyPasses(student.grade, student.cls, student.name);
+}
+const COLORS = ["#4f7cff","#ff6fb5","#ff9f1c","#22b07d","#8b5cf6","#ff5c7a","#00b4d8","#e0a800"];
+/* 영어 교과서 탭: 단원마다 카드 1장, 카드 안에 [낱말] [문장] 버튼
+   학년은 학생이 고른 학년(3·4학년)을 먼저 보여 주고, 위쪽 단추로 바꿀 수 있음 */
+let enGrade = "";
+function renderEnglish(){
+  const g = enGrade || (/^[34]학년$/.test(student.grade) ? student.grade : "4학년");
+  const grades = Object.keys(EN_TEXTBOOK);
+  const head = '<div class="en-grade">학년 고르기 ' + grades.map(x =>
+    '<button class="' + (x === g ? "on" : "") + '" data-engrade="' + esc(x) + '">' + esc(x) + '</button>').join("")
+    + '<span class="sep">뜻</span>'
+    + '<button class="' + (enMean ? "on" : "") + '" data-enmean="on">보이기</button>'
+    + '<button class="' + (enMean ? "" : "on") + '" data-enmean="off">숨기기</button>'
+    + ' <span>· 통과 기준 100타 · 정확도 90%</span></div>';
+  const mx = EN_MIX.find(e => e.grade === g);
+  const mix = !mx ? "" : '<div class="stage en mix ' + (PASSED[mx.wordKey] && PASSED[mx.sentKey] ? "passed" : "") + '" style="--c:#8b5cf6">'
+    + (PASSED[mx.wordKey] && PASSED[mx.sentKey] ? '<span class="pass">⭐ 통과</span>' : "")
+    + '<div class="no">🔀 1~11단원</div><div class="nm">' + esc(g) + ' 전체 섞기</div>'
+    + '<div class="en-btns">'
+    + '<button class="' + (PASSED[mx.wordKey] ? "ok" : "") + '" data-key="' + esc(mx.wordKey) + '">🔤 낱말 ' + mx.nw + '</button>'
+    + '<button class="' + (PASSED[mx.sentKey] ? "ok" : "") + '" data-key="' + esc(mx.sentKey) + '">💬 문장 ' + mx.ns + '</button>'
+    + '</div></div>';
+  const cards = ENGLISH.filter(e => e.grade === g).map((e, i) => {
+    const both = PASSED[e.wordKey] && PASSED[e.sentKey];
+    return '<div class="stage en ' + (both ? "passed" : "") + '" style="--c:' + COLORS[i % COLORS.length] + '">'
+      + (both ? '<span class="pass">⭐ 통과</span>' : "")
+      + '<div class="no">' + e.lesson + '단원</div>'
+      + '<div class="nm">' + esc(e.title) + '</div>'
+      + '<div class="en-btns">'
+      + '<button class="' + (PASSED[e.wordKey] ? "ok" : "") + '" data-key="' + esc(e.wordKey) + '">🔤 낱말 ' + e.nw + '</button>'
+      + '<button class="' + (PASSED[e.sentKey] ? "ok" : "") + '" data-key="' + esc(e.sentKey) + '">💬 문장 ' + e.ns + '</button>'
+      + '</div></div>';
+  }).join("");
+  $("stage-list").innerHTML = head + mix + cards;
+}
+function renderStages(){
+  if (tab === "english") renderEnglish();
+  else {
+  // 교과 연습: "N학년_"으로 시작하는 단계는 고른 학년의 학생에게만 보여 줌 (학년을 안 골랐으면 모두)
+  const forGrade = s => !/^\d학년_/.test(s.key) || !student.grade || s.key.startsWith(student.grade + "_");
+  const list = tab === "basic" ? BASIC : SUBJECT.filter(forGrade);
+  $("stage-list").innerHTML = list.map((s, i) => {
+    const ico = s.ico || (s.keys.split(" ")[0]);
+    const keys = s.ico ? s.keys : s.keys.split(" ").slice(1).join(" ");
+    return '<button class="stage ' + (PASSED[s.key] ? "passed" : "") + '" style="--c:' + COLORS[i % COLORS.length] + '" data-key="' + esc(s.key) + '">'
+      + (PASSED[s.key] ? '<span class="pass">⭐ 통과</span>' : "")
+      + '<span class="ico">' + ico + '</span>'
+      + '<div class="no">' + (tab === "basic" ? (i+1) + "단계" : "교과 미션") + '</div>'
+      + '<div class="nm">' + esc(s.name) + '</div><div class="ky">' + esc(keys) + '</div></button>';
+  }).join("");
+  }
+  // 기초 8단계 정복 별: 통과한 단계는 그 단계 동물이 반짝임
+  $("stars").innerHTML = BASIC.map(s => '<span class="' + (PASSED[s.key] ? "on" : "") + '" title="' + esc(s.name) + '">' + s.ico + '</span>').join("");
+  $("q-count").textContent = BASIC.filter(s => PASSED[s.key]).length + " / 8";
+}
+/* 통과하면 색종이 뿌리기 */
+function confetti(){
+  const box = document.querySelector(".result");
+  for (let i = 0; i < 70; i++){
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "%";
+    c.style.background = COLORS[i % COLORS.length];
+    c.style.animationDelay = (Math.random() * 0.6) + "s";
+    c.style.animationDuration = (1.6 + Math.random() * 1.2) + "s";
+    box.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+/* 명예의 전당: 여러 판을 7초마다 돌아가며 보여 줌 (점을 누르면 바로 넘어감) */
+let FAME = [], fameIdx = 0, fameTimer = null;
+function showFame(i){
+  if (!FAME.length) return;
+  fameIdx = (i + FAME.length) % FAME.length;
+  const b = FAME[fameIdx];
+  $("fame-title").textContent = b.title;
+  $("fame-dots").innerHTML = FAME.map((_, k) => '<i class="' + (k === fameIdx ? "on" : "") + '" data-i="' + k + '"></i>').join("");
+  const list = names => !names.length ? "아직 없어요. 도전!" : esc(names.slice(0, 12).join(", ")) + (names.length > 12 ? " 외 " + (names.length - 12) + "명" : "");
+  const box = $("fame"); box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
+  box.innerHTML = b.rows.map(r => '<div class="fame-row"><b>' + esc(r.label) + '</b><span class="names">' + list(r.names || []) + '</span></div>').join("");
+}
+function renderHome(d){
+  const fame = d.fame || {};
+  FAME = d.fameBoards || [{title:"🏆 기초 8단계 급수", rows:[{label:"🥇 1급", names:fame["1급"]||[]},{label:"🥈 2급", names:fame["2급"]||[]},{label:"🥉 3급", names:fame["3급"]||[]}]}];
+  showFame(0);
+  clearInterval(fameTimer); fameTimer = setInterval(() => showFame(fameIdx + 1), 7000);
+  $("fame-dots").onclick = e => { const k = e.target.dataset.i; if (k !== undefined){ showFame(+k); clearInterval(fameTimer); fameTimer = setInterval(() => showFame(fameIdx + 1), 7000); } };
+  const r = d.rankings || {}, m = ["🥇","🥈","🥉","4","5"];
+  $("rank-time").innerHTML = (r.timeRanking || []).map((x,i) =>
+    `<li><span>${m[i]} ${esc(x.name)}</span><small>${Math.floor(x.totalSeconds/60)}분</small></li>`).join("") || "<li>기록 없음</li>";
+  $("rank-speed").innerHTML = (r.passRanking || []).map((x,i) =>
+    `<li><span>${m[i]} ${esc(x.name)}</span><small>${x.count}개 단계</small></li>`).join("") || "<li>이번 달 통과 기록이 없어요</li>";
+}
+function loadHome(){
+  if (!hasGas()) return;
+  google.script.run.withSuccessHandler(d => {
+    ROSTER = d.students || {}; APP_URL = d.url || "";
+    renderHome(d); refreshNames();
+  }).withFailureHandler(e => { $("fame").textContent = "불러오지 못했어요: " + e.message; }).getHomeData();
+}
+
+/* =====================================================================
+   5. 연습
+   ===================================================================== */
+const G = {};   // 한 판의 상태
+
+function startStage(key){
+  if (!student.name){ $("warn").textContent = "먼저 학년·반·이름을 골라 주세요."; $("sel-name").focus(); return; }
+  const all = [...(MODULES[key] || [])];
+  const sentence = /단문|문장|장문/.test(key);
+  for (let i = all.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [all[i], all[j]] = [all[j], all[i]]; }
+  // 낱말·문장 수가 한 판 문제 수보다 적은 단원(예: 3학년 1단원 낱말 11개)은 순서를 다시 섞어 이어 붙여 한 판을 채움
+  // 받아쓰기는 그 급의 10문장을 한 번씩만 (되풀이해서 채우지 않음)
+  const need = /받아쓰기/.test(key) ? all.length : (sentence ? SENTENCES_PER_ROUND : WORDS_PER_ROUND), base = [...all];
+  while (base.length && all.length < need){
+    const more = [...base];
+    for (let i = more.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [more[i], more[j]] = [more[j], more[i]]; }
+    if (more[0] === all[all.length - 1]) more.push(more.shift());   // 같은 낱말이 연달아 나오지 않게
+    all.push(...more);
+  }
+  Object.assign(G, {
+    key, sentence, items: all.slice(0, need),
+    idx: 0, startAt: 0, doneStrokes: 0, doneChars: 0, doneErrors: 0, wrongPos: new Set(), playing: false, timer: null
+  });
+  const meta = [...BASIC, ...SUBJECT, ...EN_META].find(s => s.key === key);
+  $("g-title").textContent = meta ? meta.name : key;
+  $("g-name").textContent = `${student.grade} ${student.cls} ${student.name}`;
+  $("g-target").classList.toggle("sentence", sentence);
+  $("typing").value = ""; $("v-wpm").textContent = 0; $("v-acc").textContent = 100; $("v-time").textContent = "0:00";
+  $("g-hint").textContent = "입력을 시작하면 시간이 흐릅니다 · 다 쓰면 Enter";
+  $("g-goal").textContent = `🎯 통과 기준: ${goalOf(key)}타 이상 · 정확도 ${PASS_ACC}% 이상`;
+  $("v-wpm-box").classList.remove("met"); $("v-acc-box").classList.remove("met");
+  show("s-game"); renderTarget(); $("typing").focus();
+  Live.send(liveData("ready"), true);
+}
+
+function renderTarget(){
+  const t = G.items[G.idx] || "", v = $("typing").value;
+  let html = "";
+  for (let i = 0; i < t.length; i++){
+    const ch = esc(t[i]);
+    if (i < v.length) html += (v[i] === t[i] || i === v.length - 1) ? `<span class="ok">${ch}</span>` : `<span class="ng">${ch}</span>`;
+    else html += `<span class="rest">${ch}</span>`;
+  }
+  $("g-target").innerHTML = html;
+  $("g-hanja").textContent = /^한자부수/.test(G.key) ? (BUSU[t] || "") : "";
+  $("g-mean").textContent = (enMean && /_영어/.test(G.key)) ? (EN_MEAN[t] || "") : "";   // 영어 뜻·해석
+  $("g-mean").classList.toggle("sentence", G.sentence);
+  $("g-next").textContent = G.items.slice(G.idx + 1, G.idx + (G.sentence ? 2 : 4)).join("   ·   ");
+  $("v-prog").textContent = G.idx; $("v-total").textContent = "/" + G.items.length;
+  $("g-bar").style.width = (G.idx / G.items.length * 100) + "%";
+}
+
+/* 틀린 자리 기록: 마지막 글자는 아직 조합 중일 수 있어 빼고 검사 */
+function markErrors(v, final){
+  const t = G.items[G.idx], end = final ? v.length : v.length - 1;
+  for (let i = 0; i < end; i++) if (v[i] !== t[i]) G.wrongPos.add(i);
+}
+function current(){
+  const v = $("typing").value, t = G.items[G.idx] || "";
+  let k = 0; while (k < v.length && v[k] === t[k]) k++;            // 맞게 친 앞부분
+  const sec = G.startAt ? (Date.now() - G.startAt) / 1000 : 0;
+  const chars = G.doneChars + v.length, errors = G.doneErrors + G.wrongPos.size;
+  const wpm = sec >= 1 ? Math.round((G.doneStrokes + strokes(v.slice(0, k))) / (sec / 60)) : 0;
+  const acc = chars ? Math.max(0, Math.round((chars - Math.min(errors, chars)) / chars * 100)) : 100;
+  return {sec, wpm, acc};
+}
+function tick(){
+  if (!G.playing) return;
+  const c = current();
+  $("v-wpm").textContent = c.wpm; $("v-acc").textContent = c.acc; $("v-time").textContent = fmtTime(c.sec);
+  $("v-wpm-box").classList.toggle("met", c.wpm >= goalOf(G.key)); $("v-acc-box").classList.toggle("met", c.acc >= PASS_ACC);
+  Live.send(liveData("typing", c));
+}
+
+function onInput(){
+  if (!G.items || $("s-game").classList.contains("on") === false) return;
+  const v = $("typing").value;
+  if (!G.playing && v.length){
+    G.playing = true; G.startAt = Date.now(); G.timer = setInterval(tick, 1000);
+    $("g-hint").textContent = "다 쓰면 Enter · 그만하려면 Esc";
+  }
+  if (v.endsWith(" ") && v.trimEnd() === G.items[G.idx]){ submitWord(); return; }   // 띄어쓰기로도 넘어가기
+  markErrors(v, false); renderTarget();
+}
+function submitWord(){
+  const el = $("typing"), v = el.value.trim(), t = G.items[G.idx];
+  if (!v) return;                                   // 엔터가 두 번 눌린 경우 무시
+  if (v !== t){ markErrors(v, true); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 400); return; }
+  G.doneStrokes += strokes(t) + 1;                  // +1: 엔터(띄어쓰기)
+  G.doneChars += t.length; G.doneErrors += Math.min(G.wrongPos.size, t.length);
+  G.wrongPos = new Set(); G.idx++;
+  el.blur();                                        // 한글 조합이 다음 칸으로 넘어가지 않게
+  setTimeout(() => { el.value = ""; el.focus(); if (G.idx >= G.items.length) finish(); else { renderTarget(); tick(); } }, 10);
+}
+function finish(){
+  const c = current(); G.playing = false; clearInterval(G.timer);
+  const sec = Math.max(1, Math.round(c.sec)), score = Math.round(c.wpm * c.acc / 100);
+  G.result = {wpm: c.wpm, acc: c.acc, sec};
+  $("r-title").textContent = `${student.grade} ${student.cls} ${student.name} · ${$("g-title").textContent}`;
+  $("r-wpm").textContent = c.wpm; $("r-acc").textContent = c.acc; $("r-score").textContent = score; $("r-time").textContent = fmtTime(sec);
+  $("g-bar").style.width = "100%";
+  const goal = goalOf(G.key), ok = isPass(G.key, c.wpm, c.acc);
+  const v = $("r-verdict"); v.className = "verdict " + (ok ? "ok" : "no");
+  if (ok){ v.textContent = "🎉 통과! 최고야!"; PASSED[G.key] = true; setTimeout(confetti, 100); }
+  else {
+    const need = [];
+    if (c.wpm < goal) need.push(`타수 ${goal - c.wpm}타 더`);
+    if (c.acc < PASS_ACC) need.push(`정확도 ${PASS_ACC - c.acc}% 더`);
+    v.textContent = "💪 아깝다! " + need.join(", ");
+  }
+  show("s-result"); Live.send(liveData("done", c), true); save(sec, c);
+}
+function quit(){
+  G.playing = false; clearInterval(G.timer); G.items = null;
+  show("s-home"); renderStages(); Live.send(liveData("home"), true);
+}
+
+/* 실시간 현황판으로 보낼 내용 */
+function liveData(state, c){
+  c = c || {wpm:0, acc:100};
+  const inGame = state === "ready" || state === "typing" || state === "done";
+  return {
+    name: student.name, module: inGame ? G.key : "", state,
+    wpm: inGame ? c.wpm : 0, acc: inGame ? c.acc : 100, score: inGame ? Math.round(c.wpm * c.acc / 100) : 0,
+    progress: inGame ? (state === "done" ? G.items.length : G.idx) : 0, total: inGame ? G.items.length : 0
+  };
+}
+
+/* 구글 시트 저장 */
+function save(sec, c){
+  if (!hasGas()){ $("r-mine").textContent = "(미리보기 화면이라 저장하지 않았어요)"; return; }
+  const rec = {grade: student.grade, cls: student.cls, name: student.name, module: G.key,
+               playTime: `${Math.floor(sec/60)}분 ${sec%60}초`, wpm: c.wpm, acc: c.acc, pass: isPass(G.key, c.wpm, c.acc)};
+  google.script.run.withSuccessHandler(r => {
+    const lv = r.count >= 3 ? (r.avg >= 150 ? "🥇 1급" : r.avg >= 130 ? "🥈 2급" : r.avg >= 100 ? "🥉 3급" : "타수 부족") : `도전 중 (${3 - r.count}번 더)`;
+    $("r-mine").innerHTML = `✅ 저장 완료! 이 단계 <b>${r.count}번째</b> 연습 (통과 <b>${r.passCount}번</b>) · 평균 <b>${r.avg}타</b> · 최고 <b>${r.best}타</b> · 급수 <b>${lv}</b><br>
+      ⏱️ 오늘 연습한 시간: <b>${Math.floor(r.todaySeconds/60)}분 ${r.todaySeconds%60}초</b>`;
+  }).withFailureHandler(e => {
+    $("r-mine").innerHTML = `❌ 저장하지 못했어요 (${esc(e.message)}) <button class="btn" style="padding:6px 12px;font-size:14px" onclick="save(${sec},{wpm:${c.wpm},acc:${c.acc}})">다시 저장</button>`;
+  }).saveRecord(rec);
+}
+
+/* =====================================================================
+   6. 시작
+   ===================================================================== */
+fillSelect($("sel-grade"), GRADES, "학년", store("taja_grade") || "4학년");
+fillSelect($("sel-class"), CLASSES, "반", store("taja_class"));
+$("sel-grade").onchange = refreshNames; $("sel-class").onchange = refreshNames; $("sel-name").onchange = pickStudent;
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); renderStages();
+});
+$("stage-list").onclick = e => {
+  const g = e.target.closest("[data-engrade]");
+  if (g){ enGrade = g.dataset.engrade; renderStages(); return; }   // 영어 교과서 탭의 학년 바꾸기
+  const mn = e.target.closest("[data-enmean]");
+  if (mn){ enMean = mn.dataset.enmean === "on"; store("taja_enmean", enMean ? "on" : "off"); renderStages(); return; }   // 뜻 보이기/숨기기
+  const b = e.target.closest("[data-key]");
+  if (b) startStage(b.dataset.key);
+};
+document.querySelectorAll(".links button").forEach(b => b.onclick = () => { if (APP_URL) window.open(APP_URL + "?action=" + b.dataset.go, "_blank"); });
+$("typing").addEventListener("input", onInput);
+$("typing").addEventListener("paste", e => e.preventDefault());           // 붙여넣기 막기
+$("btn-quit").onclick = quit;
+$("btn-again").onclick = () => startStage(G.key);
+$("btn-home").onclick = quit;
+document.addEventListener("keydown", e => {
+  if ($("s-game").classList.contains("on")){
+    if (e.key === "Enter"){ e.preventDefault(); setTimeout(submitWord, 20); }
+    if (e.key === "Escape") quit();
+  } else if ($("s-result").classList.contains("on") && e.key === "Enter"){ e.preventDefault(); startStage(G.key); }
+});
+renderStages(); refreshNames();
+Live.init().then(() => { if (student.name){ Live.setStudent(student); Live.send(liveData("home"), true); } });
+loadHome();
+window.save = save;   // '다시 저장' 버튼에서 부름
+})();
+</script>
+</body>
+</html>
