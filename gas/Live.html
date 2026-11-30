@@ -69,6 +69,13 @@
   .c .tk.no{background:#ffe8ee;color:var(--red)}
   .c .tk.none{background:#f3f1fb;color:var(--sub)}
   .c.task-ok{border-color:var(--green)}
+  .task input[type=date]{background:#f6f4ff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:5px 8px;font-size:15px;font-family:inherit}
+  .task .tilde{color:var(--sub)}
+  .task .qk{background:#fff;border:2px solid var(--line);color:var(--purple);border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer;font-family:inherit}
+  .task .qk.on{background:var(--purple);border-color:var(--purple);color:#fff}
+  .c .pt{margin-top:8px;padding:5px 9px;border-radius:12px;font-size:14px;font-family:'Jua';background:#f1ecff;color:var(--purple);line-height:1.35}
+  .c .pt small{font-family:'Gowun Dodum';font-size:12px;color:var(--sub);margin-left:4px}
+  .c .pt.zero{background:#f6f5fb;color:var(--gray)}
   .c .bar{height:10px;background:#f1eefc;border-radius:99px;margin-top:10px;overflow:hidden}
   .c .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22b07d,#7ee0b5);transition:width .4s}
   .c.done .bar i{background:linear-gradient(90deg,#4f7cff,#9db6ff)}
@@ -101,7 +108,8 @@
     <label>📋 과제 단계</label>
     <select id="sel-task"></select>
     <label>기간</label>
-    <select id="sel-period"><option value="today">오늘</option><option value="week">최근 7일</option><option value="all">전체</option></select>
+    <input type="date" id="d-from"><span class="tilde">~</span><input type="date" id="d-to">
+    <button class="qk" data-q="today">오늘</button><button class="qk" data-q="week">최근 7일</button><button class="qk" data-q="all">전체</button>
     <span class="sum" id="task-sum">과제를 고르면 학생별 통과 여부를 시트 기록으로 확인합니다</span>
   </div>
   <div class="grid" id="grid"></div>
@@ -147,25 +155,51 @@ function remember(){
   let finished = false;
   Object.keys(live).forEach(n => {
     const r = live[n];
-    if (r && r.state === "done" && prevState[n] !== "done" && r.module === taskKey) finished = true;
+    if (r && r.state === "done" && prevState[n] !== "done") finished = true;   // 한 판 끝나면 시트에 연습 시간이 늘어남
     prevState[n] = r && r.state;
     if (!r || !r.module || !(r.state === "typing" || r.state === "done")) return;
     const rec = {module: r.module, wpm: r.wpm, acc: r.acc, score: r.score, progress: r.progress, total: r.total};
     last[n] = rec;
     if (r.score > 0 && (!best[n] || r.score > best[n].score)) best[n] = rec;
   });
-  if (finished) setTimeout(loadTask, 4000);   // 과제 단계를 끝낸 학생이 있으면 시트 저장을 기다렸다가 다시 확인
+  if (finished) setTimeout(loadTask, 4000);   // 한 판 끝낸 학생이 있으면 시트 저장을 기다렸다가 다시 확인
 }
 
-/* 과제 단계 통과 여부: 구글 시트(시트1)의 저장 기록으로 확인 */
+/* 날짜 범위: 'yyyy-MM-dd' (서울 기준). 비어 있으면 처음부터/끝까지 */
+const ymd = d => d.toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"});
+const todayStr = () => ymd(new Date());
+function setRange(q){
+  const t = todayStr();
+  if (q === "today") { $("d-from").value = t; $("d-to").value = t; }
+  else if (q === "week") { $("d-from").value = ymd(new Date(Date.now() - 6 * 864e5)); $("d-to").value = t; }
+  else if (q === "all") { $("d-from").value = ""; $("d-to").value = ""; }
+  quick = q; markQuick();
+}
+function markQuick(){ document.querySelectorAll(".qk").forEach(b => b.classList.toggle("on", b.dataset.q === quick)); }
+function rangeLabel(){
+  const f = $("d-from").value, t = $("d-to").value, md = s => s ? (+s.slice(5, 7)) + "/" + (+s.slice(8, 10)) : "";
+  if (!f && !t) return "전체 기간";
+  if (f === t) return md(f) + (f === todayStr() ? " (오늘)" : "");
+  return (f ? md(f) : "처음") + "~" + (t ? md(t) : "지금");
+}
+const fmtSec = s => s >= 3600 ? Math.floor(s / 3600) + "시간 " + Math.floor(s % 3600 / 60) + "분" : Math.floor(s / 60) + "분 " + (s % 60) + "초";
+let quick = "today", ptime = null;   // ptime: 학생별 연습량 {이름: {seconds, plays, days}} (null = 아직 못 불러옴)
+
+/* 과제 단계 통과 여부 + 학생별 연습 시간: 구글 시트(시트1)의 저장 기록으로 확인 */
 function loadTask(){
-  taskKey = $("sel-task").value; store("live_task", taskKey); store("live_period", $("sel-period").value);
-  if (!taskKey){ task = {}; $("task-sum").textContent = "과제를 고르면 학생별 통과 여부를 시트 기록으로 확인합니다"; render(); return; }
-  if (!hasGas()) return;
+  taskKey = $("sel-task").value; store("live_task", taskKey); store("live_quick", quick);
+  if (!hasGas()) { task = {}; render(); return; }
+  if (quick === "today" && $("d-from").value !== todayStr() && $("d-to").value !== todayStr()) setRange("today");   // 자정이 지나면 '오늘'을 새 날짜로
   $("task-sum").textContent = "확인하는 중…";
-  google.script.run.withSuccessHandler(d => { task = d || {}; render(); })
+  google.script.run.withSuccessHandler(d => { d = d || {}; task = d.stage || {}; ptime = d.time || {}; render(); })
     .withFailureHandler(e => { $("task-sum").textContent = "⚠️ 확인 실패: " + e.message; })
-    .getStageStatus($("sel-grade").value, $("sel-class").value, taskKey, $("sel-period").value);
+    .getLiveBoardData($("sel-grade").value, $("sel-class").value, taskKey, $("d-from").value, $("d-to").value);
+}
+function timeRow(n){
+  if (!ptime) return "";
+  const t = ptime[n];
+  if (!t || !t.plays) return '<div class="pt zero">⏱ ' + esc(rangeLabel()) + ' 연습 없음</div>';
+  return '<div class="pt">⏱ ' + fmtSec(t.seconds) + '<small>' + esc(rangeLabel()) + ' · ' + t.plays + '판' + (t.days > 1 ? ' · ' + t.days + '일' : '') + '</small></div>';
 }
 function taskRow(n){
   if (!taskKey) return "";
@@ -218,12 +252,14 @@ function render(){
       <div class="bar"><i style="width:${pct}%"></i></div>
       <span class="badge">${esc(label)}${live_ && r.total ? " · " + r.progress + "/" + r.total : ""}</span>${passed ? '<span class="pass">🏅 통과</span>' : ""}
       ${taskRow(n)}
+      ${timeRow(n)}
       ${best[n] ? '<div class="best">오늘 최고 ' + best[n].score + '점 (' + esc(STAGE_NAME(best[n].module)) + ')</div>' : ""}
     </div>`;
   }).join("") || `<div style="color:var(--sub)">명단이 없습니다.</div>`;
 
   Object.keys(count).forEach(k => $("n-" + k).textContent = count[k]);
   if (taskKey) $("task-sum").innerHTML = '<span class="ok">✅ 통과 <b>' + tc.ok + '</b></span> · <span class="no">❌ 미통과 <b>' + tc.no + '</b></span> · <span class="none">⬜ 미도전 <b>' + tc.none + '</b></span>';
+  else if (ptime) $("task-sum").textContent = "⏱ " + rangeLabel() + " 연습 시간을 카드마다 보여 줍니다 (과제를 고르면 통과 여부도 확인)";
   $("top5").innerHTML = ranked.slice(0, 5).map((n, i) =>
     `<span class="pill">${["🥇","🥈","🥉","4","5"][i]} <b>${esc(n)}</b> ${best[n].score}점 <small>${best[n].wpm}타·${best[n].acc}%</small></span>`).join("")
     || `<span style="color:var(--sub)">아직 기록이 없습니다</span>`;
@@ -264,9 +300,16 @@ function start(){
   setClasses();
   $("sel-task").innerHTML = '<option value="">(과제 없음)</option>' + STAGES.map(k => '<option value="' + esc(k) + '">' + esc(STAGE_NAME(k)) + '</option>').join("");
   if (STAGES.includes(store("live_task"))) $("sel-task").value = store("live_task");
-  if (store("live_period")) $("sel-period").value = store("live_period");
-  $("sel-task").onchange = loadTask; $("sel-period").onchange = loadTask;
-  clearInterval(taskTimer); taskTimer = setInterval(() => { if (taskKey) loadTask(); }, 60000);   // 1분마다 다시 확인
+  setRange(["today","week","all"].includes(store("live_quick")) ? store("live_quick") : "today");   // 직접 고른 날짜는 다음에 열 때 '오늘'로 돌아감
+  document.querySelectorAll(".qk").forEach(b => b.onclick = () => { setRange(b.dataset.q); loadTask(); });
+  const onDate = () => {
+    const f = $("d-from"), t = $("d-to");
+    if (f.value && t.value && f.value > t.value) [f.value, t.value] = [t.value, f.value];   // 앞뒤를 거꾸로 고르면 바꿔 줌
+    quick = "custom"; markQuick(); loadTask();
+  };
+  $("d-from").onchange = onDate; $("d-to").onchange = onDate;
+  $("sel-task").onchange = loadTask;
+  clearInterval(taskTimer); taskTimer = setInterval(() => { if (!$("d-to").value || $("d-to").value >= todayStr()) loadTask(); }, 60000);   // 오늘이 들어간 범위면 1분마다 다시 확인
   $("sel-grade").onchange = () => { setClasses(); listen(); };
   $("sel-class").onchange = listen;
   listen();
