@@ -28,6 +28,12 @@
   .conn{font-size:13px;color:var(--sub)}
   .fs-btn{background:#fff;border:2px solid #d9d3f5;color:var(--purple);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit}
   .fs-btn:hover{background:#f6f4ff}
+  /* 전체화면: 학생 카드만 보이게 (제목·TOP 5·과제 단계·안내 줄은 숨김) */
+  body.fs .head, body.fs .top5, body.fs .task, body.fs .foot{display:none}
+  body.fs .grid{padding:12px 14px}
+  #fs-exit{display:none;position:fixed;right:12px;bottom:12px;z-index:20;opacity:.3;background:#fff;border:2px solid #d9d3f5;color:var(--purple);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+  #fs-exit:hover{opacity:1}
+  body.fs #fs-exit{display:block}
   .top5{display:flex;gap:10px;padding:12px 22px;margin:12px 18px 0;align-items:center;overflow-x:auto;background:linear-gradient(90deg,#fff6d8,#ffe9f4);border-radius:22px}
   .top5 .lbl{font-family:'Jua';font-size:18px;white-space:nowrap;color:#b8860b}
   .top5 .lbl small{font-family:'Gowun Dodum';color:var(--sub);font-size:12px}
@@ -116,6 +122,7 @@
     <span class="sum" id="task-sum">과제를 고르면 학생별 통과 여부를 시트 기록으로 확인합니다</span>
   </div>
   <div class="grid" id="grid"></div>
+  <button id="fs-exit" title="전체화면 끄기 (Esc)">✕ 전체화면 끄기</button>
   <div class="foot">🎯 통과 기준: 정확도 90% 이상 + 한글 150타 / 영어 100타 이상 (기준을 넘은 숫자는 초록색) · 순위=오늘 최고 점수 · 다른 단계로 넘어가도 직전 기록이 남음 · 초록 테두리=연습 중 · 노랑=시작 전 · 파랑=한 판 완료 · 흐림=20초 넘게 소식 없음 · 정확도 80% 미만은 빨간색</div>
 
 <script type="module">
@@ -291,16 +298,15 @@ $("btn-reset").onclick = () => {
     remove(ref(db, `live/${g}/${c}`)).then(() => { last = {}; best = {}; render(); }).catch(e => alert("지우지 못했습니다: " + e.message));
 };
 
-/* 전체화면 (수학 현황판과 같은 방식). 전체화면을 막는 환경이면 F11 안내 */
+/* 전체화면 (수학 현황판과 같은 방식): 학생 카드만 보임. 브라우저가 전체화면을 막으면 화면 배치만 카드만 보이게 바꿈 */
+const fsLayout = on => { document.body.classList.toggle("fs", on); window.scrollTo(0, 0); };
 $("btn-fs").onclick = () => {
-  if (document.fullscreenElement) { document.exitFullscreen(); return; }
   const el = document.documentElement;
-  if (el.requestFullscreen) el.requestFullscreen().catch(() => alert("이 화면에서는 전체화면 버튼이 막혀 있습니다.\n키보드의 F11을 눌러 주세요."));
-  else alert("키보드의 F11을 눌러 전체화면으로 보세요.");
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => fsLayout(true));
+  else fsLayout(true);
 };
-document.addEventListener("fullscreenchange", () => {
-  $("btn-fs").textContent = document.fullscreenElement ? "⛶ 전체화면 끄기" : "⛶ 전체화면";
-});
+$("fs-exit").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else fsLayout(false); };
+document.addEventListener("fullscreenchange", () => fsLayout(!!document.fullscreenElement));
 
 setInterval(() => {
   const d = new Date(); $("clock").textContent = d.toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
