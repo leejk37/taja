@@ -174,3 +174,36 @@ function getStageStatus(grade, cls, module, period) {
   }
   return out;
 }
+
+/**
+ * 실시간 현황판용: 고른 날짜 범위(from~to, 'yyyy-MM-dd', 비우면 처음부터/끝까지)의 시트1 기록을 한 번에 모읍니다.
+ *  - stage: 과제 단계(module)의 학생별 기록 (getStageStatus와 같은 모양, module이 비면 {})
+ *  - time : 학생별 연습량 { 이름: { seconds: 연습 시간(초), plays: 판 수, days: 연습한 날 수 } } — 모든 단계 합계
+ * 날짜를 골라 지난 날의 연습량도 다시 찾아볼 수 있습니다.
+ */
+function getLiveBoardData(grade, cls, module, from, to) {
+  var data = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getValues();
+  var tz = 'Asia/Seoul';
+  from = from ? String(from) : '';
+  to = to ? String(to) : '';
+  var stage = {}, time = {}, dayseen = {};
+  for (var i = 1; i < data.length; i++) {
+    var r = data[i];
+    if (r[1] != grade || r[2] != cls || !r[3] || !r[0]) continue;
+    var day = Utilities.formatDate(new Date(r[0]), tz, 'yyyy-MM-dd');
+    if ((from && day < from) || (to && day > to)) continue;
+    var name = r[3];
+    var t = time[name] || (time[name] = { seconds: 0, plays: 0, days: 0 });
+    t.seconds += Math.round(parseTimeToMinutes(String(r[5])) * 60);
+    t.plays++;
+    if (!dayseen[name + '|' + day]) { dayseen[name + '|' + day] = true; t.days++; }
+    if (!module || r[4] !== module) continue;
+    var wpm = parseInt(r[6], 10) || 0, acc = parseInt(r[7], 10) || 0;
+    var o = stage[name] || (stage[name] = { count: 0, passCount: 0, bestWpm: 0, bestAcc: 0, bestScore: -1 });
+    o.count++;
+    if (isPass_(module, wpm, acc)) o.passCount++;
+    var score = wpm * acc;
+    if (score > o.bestScore) { o.bestScore = score; o.bestWpm = wpm; o.bestAcc = acc; }
+  }
+  return { stage: stage, time: time, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd') };
+}
