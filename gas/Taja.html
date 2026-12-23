@@ -63,8 +63,8 @@
   .stage .pass{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:99px;padding:3px 9px;box-shadow:0 2px 0 #1a8a62}
   .stage.passed{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--c) 10%,white))}
   /* ── 영어 교과서 탭: 단원 카드 + 낱말/문장 버튼 ── */
-  .en-grade{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub)}
-  .en-grade button{border:none;background:#f1eefc;color:var(--sub);padding:6px 16px;border-radius:999px;font-family:'Jua';font-size:16px}
+  .en-grade{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub)}
+  .en-grade button{border:none;white-space:nowrap;background:#f1eefc;color:var(--sub);padding:6px 16px;border-radius:999px;font-family:'Jua';font-size:16px}
   .en-grade button.on{background:var(--blue);color:#fff}
   .stage.en{cursor:default}
   .stage.en:hover{transform:none}
@@ -538,13 +538,23 @@ const EN_TEXTBOOK = {
     {"lesson": 10, "title": "I'm Cooking", "words": ["cooking", "drawing", "picture", "playing", "piano", "making", "cake", "cleaning", "room", "sleeping", "reading", "book", "birthday", "card", "make", "tape", "name", "skate"], "sentences": ["What are you doing?", "I'm cooking.", "I'm drawing a picture.", "I'm playing the piano.", "I'm making a cake.", "I'm cleaning the room.", "I'm sleeping.", "I'm reading a book.", "I'm cleaning the house.", "I'm making a doll.", "What are you doing, Mom?", "Mina, what are you doing?", "Good morning. What are you doing?", "I'm cooking. It's Mom's birthday today.", "Where is Mom? What is she doing?", "Shhh! She's sleeping.", "He's making a birthday card.", "Happy Birthday, Mom!", "Oh, thank you. I'm very happy.", "What is he doing?", "He's making a cake.", "Look at your dad. What is he doing?", "He's sleeping.", "Look at Tom. What is he doing?", "He's cleaning the room.", "He's drawing a picture.", "He's reading a book.", "Where is John? What is he doing?", "No, he's cleaning the room."]},
     {"lesson": 11, "title": "How Much Is It?", "words": ["sweater", "belt", "shirt", "ribbon", "coat", "skirt", "want", "much", "won", "kite", "bike", "time", "dive", "nine"], "sentences": ["How much is it?", "It's 700 won.", "I want this coat.", "I want this kite.", "I want this belt.", "I want this skirt.", "I want this shirt.", "I want this sweater.", "I want this ribbon.", "I like this belt.", "I like this coat.", "It's 600 won.", "It's 3,000 won.", "It's 5,000 won.", "It's 900 won.", "It's 7,000 won.", "I want this shirt. How much is it?", "I want this sweater. How much is it?", "I want this ribbon. How much is it?", "I like this coat. How much is it?", "Oh, it's pretty. I want this sweater.", "Look! I want this skirt, Mom.", "Look at the belt. I like it.", "Do you like the skirt?", "Yes, I do. How much is it?", "Really? That's great!", "That's great. Here you are.", "I'm making hot chocolate.", "Oh, we have a party today!", "I'm making a skirt. I'm making a ribbon, too.", "Wow, she's pretty!"]},
   ],
+  // 5학년 7~12단원 (단원마다 대표 문장이 1개라 문장은 '전체 섞기'에서만 연습. 문장이 2개 이상이 되면 [문장] 버튼이 자동으로 생김)
+  "5학년": [
+    {"lesson": 7, "title": "I went to the beach.", "words": ["beach", "boring", "during", "free", "house", "last", "movie", "seafood", "talk", "vacation", "visit", "yesterday"], "sentences": ["I went to the beach."]},
+    {"lesson": 8, "title": "My favorite subject is science.", "words": ["fall", "favorite", "fruit", "kiwi", "listen", "science", "season", "speak", "sport", "spring", "subject", "tree", "warm"], "sentences": ["My favorite subject is science."]},
+    {"lesson": 9, "title": "What's in the bedroom?", "words": ["bathroom", "bathtub", "garden", "guitar", "kitchen", "living room", "same"], "sentences": ["What's in the bedroom?"]},
+    {"lesson": 10, "title": "Where is the bookstore?", "words": ["bank", "block", "bridge", "by", "cross", "festival", "in front of", "left", "library", "next to", "store", "straight", "ticket office", "turn"], "sentences": ["Where is the bookstore?"]},
+    {"lesson": 11, "title": "I want to be a cook.", "words": ["actor", "change", "design", "doctor", "dream", "exercise", "first", "fly", "hour", "pilot", "sick", "woman"], "sentences": ["I want to be a cook."]},
+    {"lesson": 12, "title": "I will join a ski camp.", "words": ["bus", "careful", "clear", "coding", "dear", "join", "learn", "little", "stay", "trip", "will", "winter"], "sentences": ["I will join a ski camp."]}
+  ]
 };
 const ENGLISH = [];   // 영어 교과서 탭에 보여 줄 단원 목록
 Object.keys(EN_TEXTBOOK).forEach(g => EN_TEXTBOOK[g].forEach(l => {
   const base = g + "_영어" + String(l.lesson).padStart(2, "0") + "단원";
   MODULES[base + "낱말"] = l.words;
-  MODULES[base + "문장"] = l.sentences;
-  ENGLISH.push({grade: g, lesson: l.lesson, title: l.title, wordKey: base + "낱말", sentKey: base + "문장", nw: l.words.length, ns: l.sentences.length});
+  const hasSent = l.sentences.length > 1;   // 문장이 1개뿐인 단원은 문장 연습을 따로 만들지 않음
+  if (hasSent) MODULES[base + "문장"] = l.sentences;
+  ENGLISH.push({grade: g, lesson: l.lesson, title: l.title, wordKey: base + "낱말", sentKey: hasSent ? base + "문장" : "", nw: l.words.length, ns: l.sentences.length});
 }));
 // 연습 화면 제목에 쓸 이름 (예: "4학년 영어 3단원 낱말 · Are You Happy?")
 // 5학년 국어 받아쓰기 1~12급 (급마다 10문장, 원본 엑셀의 확실한 오타만 고침)
@@ -1317,18 +1327,28 @@ const EN_MEAN = {
   "I'm making a skirt. I'm making a ribbon, too.": "나는 치마를 만들고 있어. 리본도 만들고 있어.",
   "Wow, she's pretty!": "와, 그녀는 예쁘다!"
 };
-// 학년 전체 섞기: 그 학년 1~11단원의 낱말·문장을 모두 모아 섞어서 냄 (단계 이름 예: "4학년_영어전체낱말")
+// 5학년 7~12단원 낱말 뜻·문장 해석
+Object.assign(EN_MEAN, {
+  "beach": "해변", "boring": "지루한", "during": "~하는 동안에", "free": "자유로운", "house": "집", "last": "지난", "movie": "영화", "seafood": "해산물", "talk": "말하다", "vacation": "방학", "visit": "방문하다", "yesterday": "어제", "I went to the beach.": "나는 해변에 갔었다.",
+  "fall": "가을", "favorite": "가장 좋아하는", "fruit": "과일", "kiwi": "키위", "listen": "듣다", "science": "과학", "season": "계절", "speak": "말하다", "sport": "운동", "spring": "봄", "subject": "과목", "tree": "나무", "warm": "따뜻한", "My favorite subject is science.": "내가 가장 좋아하는 과목은 과학입니다.",
+  "bathroom": "화장실", "bathtub": "욕조", "garden": "정원", "guitar": "기타", "kitchen": "부엌", "living room": "거실", "same": "똑같은", "What's in the bedroom?": "침실에 뭐가 있지?",
+  "bank": "은행", "block": "구역", "bridge": "다리", "by": "~을 타고", "cross": "건너다", "festival": "축제", "in front of": "~앞에", "left": "왼쪽", "library": "도서관", "next to": "~옆에", "store": "가게", "straight": "곧장", "ticket office": "매표소", "turn": "~방향으로 돌다", "Where is the bookstore?": "서점이 어디야?",
+  "actor": "배우", "change": "변하다", "design": "디자인하다", "doctor": "의사", "dream": "꿈", "exercise": "운동하다", "first": "첫 번째", "fly": "날다", "hour": "시간", "pilot": "비행사", "sick": "아픈", "woman": "여자", "I want to be a cook.": "나는 요리사가 되고 싶어.",
+  "bus": "버스", "careful": "조심하는", "clear": "치우다", "coding": "코딩", "dear": "사랑하는", "join": "참여하다", "learn": "배우다", "little": "작은", "stay": "머물다", "trip": "여행", "will": "~할 것이다", "winter": "겨울", "I will join a ski camp.": "나는 스키 캠프에 참가할 거야."
+});
+// 학년 전체 섞기: 그 학년 모든 단원의 낱말·문장을 모두 모아 섞어서 냄 (단계 이름 예: "4학년_영어전체낱말")
 const EN_MIX = Object.keys(EN_TEXTBOOK).map(g => {
   const all = t => [...new Set(EN_TEXTBOOK[g].flatMap(l => l[t]))];
   MODULES[g + "_영어전체낱말"] = all("words");
   MODULES[g + "_영어전체문장"] = all("sentences");
-  return {grade: g, wordKey: g + "_영어전체낱말", sentKey: g + "_영어전체문장", nw: MODULES[g + "_영어전체낱말"].length, ns: MODULES[g + "_영어전체문장"].length};
+  const nos = EN_TEXTBOOK[g].map(l => l.lesson);
+  return {grade: g, range: Math.min(...nos) + "~" + Math.max(...nos) + "단원", wordKey: g + "_영어전체낱말", sentKey: g + "_영어전체문장", nw: MODULES[g + "_영어전체낱말"].length, ns: MODULES[g + "_영어전체문장"].length};
 });
 const EN_META = [
   ...EN_MIX.flatMap(e => [{key: e.wordKey, name: `${e.grade} 영어 전체 섞기 · 낱말`}, {key: e.sentKey, name: `${e.grade} 영어 전체 섞기 · 문장`}]),
   ...ENGLISH.flatMap(e => [
   {key: e.wordKey, name: `${e.grade} 영어 ${e.lesson}단원 낱말 · ${e.title}`},
-  {key: e.sentKey, name: `${e.grade} 영어 ${e.lesson}단원 문장 · ${e.title}`}
+  ...(e.sentKey ? [{key: e.sentKey, name: `${e.grade} 영어 ${e.lesson}단원 문장 · ${e.title}`}] : [])
 ])];
 let enMean = store("taja_enmean") !== "off";   // 영어 뜻 보이기(기본) / 숨기기 — 이 기기에 기억됨
 
@@ -1423,10 +1443,10 @@ function loadPasses(){
 }
 const COLORS = ["#4f7cff","#ff6fb5","#ff9f1c","#22b07d","#8b5cf6","#ff5c7a","#00b4d8","#e0a800"];
 /* 영어 교과서 탭: 단원마다 카드 1장, 카드 안에 [낱말] [문장] 버튼
-   학년은 학생이 고른 학년(3·4학년)을 먼저 보여 주고, 위쪽 단추로 바꿀 수 있음 */
+   학년은 학생이 고른 학년(3·4·5학년)을 먼저 보여 주고, 위쪽 단추로 바꿀 수 있음 */
 let enGrade = "";
 function renderEnglish(){
-  const g = enGrade || (/^[34]학년$/.test(student.grade) ? student.grade : "4학년");
+  const g = enGrade || (EN_TEXTBOOK[student.grade] ? student.grade : "4학년");
   const grades = Object.keys(EN_TEXTBOOK);
   const head = '<div class="en-grade">학년 고르기 ' + grades.map(x =>
     '<button class="' + (x === g ? "on" : "") + '" data-engrade="' + esc(x) + '">' + esc(x) + '</button>').join("")
@@ -1437,20 +1457,20 @@ function renderEnglish(){
   const mx = EN_MIX.find(e => e.grade === g);
   const mix = !mx ? "" : '<div class="stage en mix ' + (PASSED[mx.wordKey] && PASSED[mx.sentKey] ? "passed" : "") + '" style="--c:#8b5cf6">'
     + (PASSED[mx.wordKey] && PASSED[mx.sentKey] ? '<span class="pass">⭐ 통과</span>' : "")
-    + '<div class="no">🔀 1~11단원</div><div class="nm">' + esc(g) + ' 전체 섞기</div>'
+    + '<div class="no">🔀 ' + mx.range + '</div><div class="nm">' + esc(g) + ' 전체 섞기</div>'
     + '<div class="en-btns">'
     + '<button class="' + (PASSED[mx.wordKey] ? "ok" : "") + '" data-key="' + esc(mx.wordKey) + '">🔤 낱말 ' + mx.nw + '</button>'
     + '<button class="' + (PASSED[mx.sentKey] ? "ok" : "") + '" data-key="' + esc(mx.sentKey) + '">💬 문장 ' + mx.ns + '</button>'
     + '</div></div>';
   const cards = ENGLISH.filter(e => e.grade === g).map((e, i) => {
-    const both = PASSED[e.wordKey] && PASSED[e.sentKey];
+    const both = PASSED[e.wordKey] && (!e.sentKey || PASSED[e.sentKey]);
     return '<div class="stage en ' + (both ? "passed" : "") + '" style="--c:' + COLORS[i % COLORS.length] + '">'
       + (both ? '<span class="pass">⭐ 통과</span>' : "")
       + '<div class="no">' + e.lesson + '단원</div>'
       + '<div class="nm">' + esc(e.title) + '</div>'
       + '<div class="en-btns">'
       + '<button class="' + (PASSED[e.wordKey] ? "ok" : "") + '" data-key="' + esc(e.wordKey) + '">🔤 낱말 ' + e.nw + '</button>'
-      + '<button class="' + (PASSED[e.sentKey] ? "ok" : "") + '" data-key="' + esc(e.sentKey) + '">💬 문장 ' + e.ns + '</button>'
+      + (e.sentKey ? '<button class="' + (PASSED[e.sentKey] ? "ok" : "") + '" data-key="' + esc(e.sentKey) + '">💬 문장 ' + e.ns + '</button>' : "")
       + '</div></div>';
   }).join("");
   $("stage-list").innerHTML = head + mix + cards;

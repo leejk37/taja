@@ -152,9 +152,10 @@ const STAGES = ["1단계_기본자리","2단계_왼손윗자리","3단계_왼손
   "4학년_국어낱말","4학년_수학낱말","4학년_사회낱말","4학년_과학낱말","4학년_국어문장","4학년_수학문장","4학년_사회문장","4학년_과학문장",
   "한자부수 1-2획(29자)","한자부수 3획(31자)","한자부수 4획(34자)","한자부수 5획(23자)","한자부수 6획(29자)","한자부수 7-8획(29자)","한자부수 9-17획(39자)"];
 // 영어 교과서 단원별 단계 (학생 화면 Taja.html과 같은 이름): 3·4학년 × 1~11단원 × 낱말/문장
-["3학년","4학년"].forEach(g => STAGES.push(g + "_영어전체낱말", g + "_영어전체문장"));   // 학년 전체 섞기
+["3학년","4학년","5학년"].forEach(g => STAGES.push(g + "_영어전체낱말", g + "_영어전체문장"));   // 학년 전체 섞기
 for (let n = 1; n <= 12; n++) STAGES.push("5학년_받아쓰기문장" + String(n).padStart(2, "0") + "급");   // 5학년 받아쓰기 1~12급
 ["3학년","4학년"].forEach(g => { for (let n = 1; n <= 11; n++) ["낱말","문장"].forEach(t => STAGES.push(g + "_영어" + String(n).padStart(2, "0") + "단원" + t)); });
+for (let n = 7; n <= 12; n++) STAGES.push("5학년_영어" + String(n).padStart(2, "0") + "단원낱말");   // 5학년 영어 7~12단원 낱말
 let task = {}, taskKey = "", taskTimer = null;   // 과제 단계별 시트 기록 {이름: {count, passCount, bestWpm, bestAcc}}
 const hasGas = () => typeof google !== "undefined" && google.script && google.script.run;
 // 현황판이 기억하는 기록: 학생이 다른 단계로 넘어가도 카드에서 사라지지 않게 함
