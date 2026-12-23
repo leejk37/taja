@@ -65,7 +65,7 @@
         /* 그래프에 보여 줄 단계 (학년마다 다름)
            - 모든 학년: 기초 8단계
            - 4학년: 교과별 개념어 4개 + 개념어 문장 4개
-           - 3·4학년: 영어 교과서 전체 섞기(낱말·문장) + 그 학년 학생이 연습한 영어 교과서 단원 */
+           - 3·4·5학년: 영어 교과서 전체 섞기(낱말·문장) + 그 학년 학생이 연습한 영어 교과서 단원 */
         const BASIC = ["1단계_기본자리", "2단계_왼손윗자리", "3단계_왼손쌍자음", "4단계_왼손아랫자리",
                        "5단계_가운데자리", "6단계_오른손윗자리", "7단계_오른손아랫자리", "8단계_숫자자리"];
         const SUBJECT_4 = ["4학년_국어낱말", "4학년_수학낱말", "4학년_사회낱말", "4학년_과학낱말",
@@ -75,7 +75,7 @@
             const list = [...BASIC];
             if (grade === "4학년") list.push(...SUBJECT_4);
             if (grade === "5학년") for (let n = 1; n <= 12; n++) list.push("5학년_받아쓰기문장" + String(n).padStart(2, "0") + "급");
-            if (grade === "3학년" || grade === "4학년") list.push(grade + "_영어전체낱말", grade + "_영어전체문장");
+            if (["3학년", "4학년", "5학년"].includes(grade)) list.push(grade + "_영어전체낱말", grade + "_영어전체문장");
             const units = [...new Set(rows.map(stageOf).filter(s => s && s.startsWith(grade + "_영어") && /단원/.test(s)))].sort();
             return list.concat(units);
         }
