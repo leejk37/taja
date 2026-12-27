@@ -34,7 +34,7 @@ function tajaBoardApi_(req) {
   try { out = { ok: true, result: tbGet_(req) }; }
   catch (e) {
     if (!e.userMessage) console.error(e && e.stack || e);
-    out = { ok: false, error: e.userMessage || '서버에서 문제가 생겼습니다. 잠시 후 다시 해 보세요.' };
+    out = { ok: false, error: e.userMessage || tbWhy_(e) };
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -54,6 +54,31 @@ function tbErr_(msg) { var e = new Error(msg); e.userMessage = msg; return e; }
 function tbGrade_(v) { var m = String(v == null ? '' : v).match(/\d+/); return m ? m[0] : ''; }
 function tbClass_(v) { return String(v == null ? '' : v).trim().replace(/반$/, ''); }
 function tbKey_(g, c, n) { return tbGrade_(g) + '|' + tbClass_(c) + '|' + String(n).trim(); }
+
+/** 예상하지 못한 오류를 쉬운 말로 (원인을 찾을 수 있게 오류 문구도 함께) */
+function tbWhy_(e) {
+  var m = String(e && e.message || e);
+  if (/script\.external_request|UrlFetchApp/.test(m)) {
+    return "외부 연결 권한이 아직 허용되지 않았습니다. Apps Script 편집기에서 '현황판점검' 함수를 실행하고 허용을 눌러 주세요.";
+  }
+  return '서버 오류: ' + m.slice(0, 200);
+}
+
+/**
+ * 편집기에서 직접 실행하는 점검용 함수 (TajaBoard.gs → 현황판점검 → 실행)
+ *  - 필요한 권한이 없으면 구글이 허용 창을 띄웁니다. 시트는 읽기만 하고, 학생 이름은 남기지 않습니다.
+ */
+function 현황판점검() {
+  var res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + TB_FIREBASE_KEY, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: '{"idToken":"x"}' });
+  var body = res.getContentText();
+  console.log('1. 외부 연결 권한: 정상');
+  console.log('2. 로그인 확인 서버: ' + (/INVALID_ID_TOKEN/.test(body) ? '정상' : '확인 필요 → ' + res.getResponseCode() + ' ' + body.slice(0, 200)));
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TB_TEACHERS);
+  console.log("3. '" + TB_TEACHERS + "' 탭: " + (sh ? '있음, ' + Math.max(0, sh.getLastRow() - 1) + '줄' : '없음 → 탭을 만들어 주세요'));
+  var b = tbBuild_();
+  console.log('4. 계산: 정상, 학생 ' + b.students.length + '명, 명단에 없는 이름의 기록 ' + b.unknown + '명');
+}
 
 /** 구글 로그인 증표를 확인하고 이메일을 돌려줌 */
 function tbVerify_(token) {
