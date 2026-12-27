@@ -105,6 +105,12 @@ function getMainRankingData() {
 // 2. 기록 저장 기능 (이전 화면용, 호환을 위해 남겨 둠)
 // =========================================================================
 function doPost(e) {
+  // 전교 타자 현황판(index.html)의 요청 — TajaBoard.gs
+  if (e && e.postData && String(e.postData.contents).charAt(0) === '{') {
+    var boardReq = null;
+    try { boardReq = JSON.parse(e.postData.contents); } catch (err) {}
+    if (boardReq && boardReq.action === 'getTajaBoard') return tajaBoardApi_(boardReq);
+  }
   if (!e || !e.parameter) {
     Logger.log("⚠️ 수동 실행되었습니다. 파라미터가 없습니다.");
     return ContentService.createTextOutput("Error: No parameters").setMimeType(ContentService.MimeType.TEXT);
