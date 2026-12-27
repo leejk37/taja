@@ -143,12 +143,16 @@ async function load(refresh) {
 }
 
 function legend() {
-  const R = data.rules, by = {};
-  Object.keys(R.ko).forEach((g) => (by[R.ko[g]] = by[R.ko[g]] || []).push(g));
-  const ko = Object.keys(by).sort((a, b) => a - b).map((w) => `${by[w].join('·')}학년 ${w}타`).join(', ');
+  const R = data.rules;
+  const goals = (o) => {
+    const by = {};
+    Object.keys(o).forEach((g) => (by[o[g]] = by[o[g]] || []).push(g));
+    return Object.keys(by).sort((a, b) => a - b).map((w) => `${by[w].join('·')}학년 ${w}타`).join(', ');
+  };
+  const ko = goals(R.ko), en = R.enBy ? goals(R.enBy) : R.en + '타';
   $('legend').innerHTML = `<span>이름 옆 신호: <b>왼쪽 한글 · 오른쪽 영어</b></span>
     <span><b>한글</b> ${lamp('그린', '')} 기초 8단계 모두 통과 ${lamp('앰버', '')} 일부 통과 ${lamp('레드', '')} 통과한 단계 없음 (${ko}, 정확도 ${R.acc}% 이상)</span>
-    <span><b>영어</b> ${lamp('그린', '')} 4학년 전체 낱말 ${R.en}타·정확도 ${R.acc}% 이상 ${lamp('앰버', '')} 도전 중</span>
+    <span><b>영어</b> ${lamp('그린', '')} 4학년 전체 낱말 통과 ${lamp('앰버', '')} 도전 중 (${en}, 정확도 ${R.acc}% 이상)</span>
     <span>${lamp('기록없음', '')} 기록 없음 ${lamp('해당없음', '')} 해당 없음(1·2학년 영어)</span><span>작은 숫자 = 통과한 기초 단계 수</span>`;
 }
 
@@ -182,7 +186,7 @@ function rows(s, mods, goalOf) {
   }).join('') + '</table>';
 }
 function open_(s, pos) {
-  const R = data.rules, ko = R.ko[s.g] || 150, goal = (m) => /영어/.test(m) ? R.en : ko;
+  const R = data.rules, ko = R.ko[s.g] || 150, goal = (m) => /영어/.test(m) ? ((R.enBy || {})[s.g] || R.en) : ko;
   $('dTitle').textContent = `${s.g}학년 ${s.c} ${s.n ? s.n + '번 ' : ''}${$('hideName').checked ? '' : s.name}`;
   $('dLamps').innerHTML = `한글 ${lamp(s.ko, '한글')} &nbsp; 영어 ${lamp(s.en, '영어')}`;
   const rest = Object.keys(s.m).filter((m) => !R.basic.includes(m) && m !== R.enModule).sort((a, b) => a.localeCompare(b, 'ko'));
