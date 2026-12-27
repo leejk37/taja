@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>⌨️ 청평초 타자 현황판</title>
+<!-- 전교 타자 현황판 (선생님 전용). 학생 자료는 이 파일에 없고, 로그인한 선생님에게만 gas/TajaBoard.gs가 보내 줍니다. -->
+<style>
+  :root { --bg:#0b1220; --panel:#111a2e; --line:#23304d; --ink:#e8eefc; --sub:#93a4c7; --muted:#6d7fa6;
+    --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --gray:#4a5b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif; }
+  .hidden { display:none !important; }
+  header { position:sticky; top:0; z-index:5; background:#0d1528; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:10px 16px; }
+  h1 { font-size:20px; margin:0; white-space:nowrap; }
+  .ctl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:14px; }
+  button, select { font:inherit; font-size:14px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); cursor:pointer; }
+  button.primary { background:#2e6be6; border-color:#2e6be6; color:#fff; font-weight:700; }
+  button:disabled { opacity:.6; cursor:default; }
+  label.chk { color:var(--sub); display:inline-flex; gap:4px; align-items:center; cursor:pointer; }
+  .who { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:13px; color:var(--sub); }
+  .meta { color:var(--sub); font-size:13px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 18px; padding:8px 16px; font-size:13px; color:var(--sub); border-bottom:1px solid var(--line); }
+  .legend b { color:var(--ink); }
+  .notice { max-width:640px; margin:60px auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:28px; text-align:center; color:var(--sub); line-height:1.8; }
+  .notice b { color:var(--ink); }
+  main { padding:10px 12px 40px; }
+  .gsum { display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px; color:var(--sub); margin:0 4px 10px; }
+  .gsum b { color:var(--ink); }
+  .classes { display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start; }
+  .cls { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 6px 7px; width:284px; }
+  .ch { display:flex; justify-content:space-between; align-items:baseline; font-weight:700; font-size:14px; margin:0 2px 6px; }
+  .cnt { font-size:12px; font-weight:500; color:var(--sub); }
+  .plates { display:grid; grid-auto-flow:column; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+  .pl { display:flex; align-items:center; gap:4px; padding:2px 5px; border-radius:6px; background:#0e1628; border:1px solid #1b2742; color:var(--ink); font-size:13px; min-height:26px; text-align:left; width:100%; }
+  .pl:hover, .pl:focus-visible { border-color:#6d8fd6; outline:none; }
+  .pl .no { color:var(--muted); font-size:10px; min-width:12px; text-align:right; }
+  .pl .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl .ct { font-size:10px; color:var(--sub); }
+  .pl.dim { opacity:.18; }
+  .lamp { display:inline-block; width:13px; height:13px; flex:none; border-radius:50%; vertical-align:-1px; }
+  .lamp.그린 { background:var(--green); box-shadow:0 0 6px var(--green); }
+  .lamp.앰버 { background:var(--amber); box-shadow:0 0 6px var(--amber); }
+  .lamp.레드 { background:var(--red); box-shadow:0 0 6px var(--red); }
+  .lamp.기록없음 { border:1.5px solid var(--gray); }
+  .lamp.해당없음 { border:1.5px dashed #34446b; }
+  dialog { background:#f8fafc; color:#1d2433; border:0; border-radius:14px; width:min(760px,96vw); max-height:92vh; padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .dh { position:sticky; top:0; background:#fff; border-bottom:1px solid #e3e7ef; padding:12px 18px; display:flex; align-items:center; gap:14px; }
+  .dh h2 { margin:0; font-size:18px; }
+  .dh button { margin-left:auto; background:#fff; color:#1d2433; border-color:#d5dae3; }
+  .db { padding:14px 18px 20px; font-size:14px; }
+  .db h3 { font-size:15px; margin:18px 0 6px; }
+  .warn { background:#fef3c7; color:#92400e; border-radius:8px; padding:8px 12px; margin-bottom:10px; }
+  table { border-collapse:collapse; width:100%; background:#fff; }
+  th, td { border:1px solid #e3e7ef; padding:5px 10px; text-align:center; }
+  th { background:#f1f5f9; } td:first-child, th:first-child { text-align:left; }
+  .ok { color:#15803d; font-weight:700; } .no2 { color:#b45309; } .yet { color:#667085; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⌨️ 청평초 타자 현황판</h1>
+  <div class="ctl hidden" id="ctl">
+    <select id="gradeSel" aria-label="학년"></select>
+    <select id="lampSel" aria-label="신호 종류"><option value="ko">한글 신호로</option><option value="en">영어 신호로</option></select>
+    <select id="only" aria-label="색">
+      <option value="">모든 학생</option><option value="그린">🟢 그린만</option><option value="앰버">🟠 앰버만</option>
+      <option value="레드">🔴 레드만</option><option value="기록없음">⚪ 기록 없음만</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="hideName"> 이름 가리기</label>
+    <button id="refresh" class="hidden">🔄 지금 계산</button>
+    <span class="meta" id="meta"></span>
+  </div>
+  <div class="who"><span id="who"></span>
+    <button id="loginBtn" class="primary hidden">선생님 로그인</button>
+    <button id="logoutBtn" class="hidden">로그아웃</button></div>
+</header>
+<div class="legend hidden" id="legend"></div>
+<div id="msg" class="notice">불러오는 중입니다…</div>
+<main id="board"></main>
+<dialog id="dlg"><div class="dh"><h2 id="dTitle"></h2><span id="dLamps"></span><button id="dClose">닫기 ✕</button></div><div class="db" id="dBody"></div></dialog>
+
+<script type="module">
+const API_URL = 'https://script.google.com/macros/s/AKfycbwjXn5XrebhRpc5C1imF0U6kDX-V_rFJxDIYqsuRX05TYDQIwA9n9o7bcagDlqz36ZB/exec';
+// 수학 현황판과 같은 로그인 설정 (비밀번호가 아님)
+const FIREBASE = { apiKey: 'AIzaSyDzOBpJcqWcyQ-7qi4zTj_nxn7Gvrv6WOM', authDomain: 'math-live-e522a.firebaseapp.com', projectId: 'math-live-e522a', appId: '1:569121499911:web:0b1ecbcdb22823cf29b3a2' };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lamp = (st, label) => `<span class="lamp ${esc(st)}" title="${label}: ${esc(st)}"></span>`;
+const mins = (sec) => sec >= 3600 ? `${Math.floor(sec / 3600)}시간 ${Math.round(sec % 3600 / 60)}분` : `${Math.round(sec / 60)}분`;
+let am, auth, data = null;
+
+function msg(html) { $('msg').innerHTML = html; $('msg').classList.remove('hidden'); }
+function clearBoard() {
+  data = null; $('board').innerHTML = ''; $('dBody').innerHTML = ''; $('dTitle').textContent = '';
+  if ($('dlg').open) $('dlg').close();
+  $('ctl').classList.add('hidden'); $('legend').classList.add('hidden');
+}
+
+async function boot() {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [appm, authm] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]);
+  am = authm; auth = am.getAuth(appm.initializeApp(FIREBASE));
+  am.onAuthStateChanged(auth, (u) => {
+    const user = u && !u.isAnonymous ? u : null;
+    $('who').textContent = user ? user.email : '';
+    $('loginBtn').classList.toggle('hidden', !!user); $('logoutBtn').classList.toggle('hidden', !user);
+    clearBoard();
+    if (user) load(false); else msg('<b>학교 계정(@cpe.es.kr)으로 로그인해 주세요.</b><br>등록된 선생님만 볼 수 있습니다.');
+  });
+  $('loginBtn').onclick = () => {
+    const p = new am.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account', hd: 'cpe.es.kr' });
+    am.signInWithPopup(auth, p).catch((e) => msg('<b>로그인하지 못했습니다.</b><br>' + esc(e.message)));
+  };
+  $('logoutBtn').onclick = () => am.signOut(auth);
+}
+
+async function load(refresh) {
+  const user = auth.currentUser;
+  if (!data) msg('전교 타자 기록을 모으는 중입니다…');
+  $('refresh').disabled = true; $('refresh').textContent = refresh ? '⏳ 계산 중…' : '🔄 지금 계산';
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'getTajaBoard', idToken: await user.getIdToken(), refresh }) });
+    const j = await r.json().catch(() => { throw new Error('서버 응답을 읽지 못했습니다. 잠시 후 다시 해 보세요.'); });
+    if (!j.ok) throw new Error(j.error || '서버 응답이 올바르지 않습니다.');
+    if (auth.currentUser !== user) return;   // 기다리는 사이 로그아웃함
+    data = j.result;
+    $('msg').classList.add('hidden'); $('ctl').classList.remove('hidden'); $('legend').classList.remove('hidden');
+    $('refresh').classList.toggle('hidden', !data.all);
+    $('meta').textContent = `계산: ${data.at}` + (data.unknown ? ` · 명단에 없는 이름의 기록 ${data.unknown}명(빠짐)` : '');
+    const keep = $('gradeSel').value, gs = [...new Set(data.students.map((s) => s.g))];
+    $('gradeSel').innerHTML = '<option value="">전 학년</option>' + gs.map((g) => `<option value="${esc(g)}">${esc(g)}학년</option>`).join('');
+    $('gradeSel').value = gs.includes(keep) ? keep : '';
+    legend(); draw();
+  } catch (e) {
+    if (auth.currentUser !== user) return;
+    if (data) $('meta').textContent = '새로 읽지 못했습니다: ' + e.message; else msg('<b>' + esc(e.message) + '</b>');
+  } finally { $('refresh').disabled = false; $('refresh').textContent = '🔄 지금 계산'; }
+}
+
+function legend() {
+  const R = data.rules, by = {};
+  Object.keys(R.ko).forEach((g) => (by[R.ko[g]] = by[R.ko[g]] || []).push(g));
+  const ko = Object.keys(by).sort((a, b) => a - b).map((w) => `${by[w].join('·')}학년 ${w}타`).join(', ');
+  $('legend').innerHTML = `<span>이름 옆 신호: <b>왼쪽 한글 · 오른쪽 영어</b></span>
+    <span><b>한글</b> ${lamp('그린', '')} 기초 8단계 모두 통과 ${lamp('앰버', '')} 일부 통과 ${lamp('레드', '')} 통과한 단계 없음 (${ko}, 정확도 ${R.acc}% 이상)</span>
+    <span><b>영어</b> ${lamp('그린', '')} 4학년 전체 낱말 ${R.en}타·정확도 ${R.acc}% 이상 ${lamp('앰버', '')} 도전 중</span>
+    <span>${lamp('기록없음', '')} 기록 없음 ${lamp('해당없음', '')} 해당 없음(1·2학년 영어)</span><span>작은 숫자 = 통과한 기초 단계 수</span>`;
+}
+
+const FIRST = ['해반', '달반', '해', '달'];
+const rank = (c) => { const i = FIRST.indexOf(c); return i < 0 ? 99 : i; };
+const tally = (l, k) => ['그린', '앰버', '레드'].map((c, i) => k === 'en' && c === '레드' ? '' : ['🟢', '🟠', '🔴'][i] + ' ' + l.filter((s) => s[k] === c).length).join(' ');
+
+function draw() {
+  const g0 = $('gradeSel').value, only = $('only').value, k = $('lampSel').value, hide = $('hideName').checked;
+  const by = {};
+  data.students.forEach((s, i) => { if (!g0 || s.g === g0) ((by[s.g] = by[s.g] || {})[s.c] = by[s.g][s.c] || []).push([s, i]); });
+  let sum = '', html = '';
+  Object.keys(by).forEach((g) => {
+    const all = Object.values(by[g]).flat().map((x) => x[0]);
+    sum += `<span><b>${esc(g)}학년</b> ${all.length}명 · 한글 ${tally(all, 'ko')}${Number(g) > 2 ? ' · 영어 ' + tally(all, 'en') : ''}</span>`;
+    Object.keys(by[g]).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ko')).forEach((c) => {
+      const l = by[g][c];
+      html += `<section class="cls"><div class="ch"><span>${esc(g)}-${esc(c)}</span><span class="cnt">${$('lampSel').value === 'en' ? '영어' : '한글'} ${tally(l.map((x) => x[0]), k)}</span></div>
+        <div class="plates" style="grid-template-rows:repeat(${Math.ceil(l.length / 2)},auto)">` + l.map(([s, i], pos) =>
+        `<button class="pl ${only && s[k] !== only ? 'dim' : ''}" data-i="${i}"><span class="no">${esc(s.n || pos + 1)}</span><span class="nm">${hide ? '' : esc(s.name) + (s.dup ? ' ⚠' : '')}</span><span class="ct">${s.ko === '기록없음' ? '' : s.p}</span>${lamp(s.ko, '한글')}${lamp(s.en, '영어')}</button>`).join('') + '</div></section>';
+    });
+  });
+  $('board').innerHTML = html ? `<div class="gsum">${sum}</div><div class="classes">${html}</div>` : '<div class="notice">보여 줄 학생이 없습니다.</div>';
+}
+
+function rows(s, mods, goalOf) {
+  return '<table><tr><th>단계</th><th>기준</th><th>가장 좋은 기록</th><th>정확도</th><th>도전</th><th>통과</th></tr>' + mods.map((m) => {
+    const x = s.m[m];
+    return `<tr><td>${esc(m.replace(/_/g, ' '))}</td><td>${goalOf(m)}타</td><td>${x ? x[2] + '타' : '-'}</td><td>${x ? x[3] + '%' : '-'}</td><td>${x ? x[0] + '번' : '-'}</td>
+      <td>${!x ? '<span class="yet">기록 없음</span>' : x[1] ? `<span class="ok">✔ ${x[1]}번</span>` : '<span class="no2">아직</span>'}</td></tr>`;
+  }).join('') + '</table>';
+}
+function open_(s, pos) {
+  const R = data.rules, ko = R.ko[s.g] || 150, goal = (m) => /영어/.test(m) ? R.en : ko;
+  $('dTitle').textContent = `${s.g}학년 ${s.c} ${s.n ? s.n + '번 ' : ''}${$('hideName').checked ? '' : s.name}`;
+  $('dLamps').innerHTML = `한글 ${lamp(s.ko, '한글')} &nbsp; 영어 ${lamp(s.en, '영어')}`;
+  const rest = Object.keys(s.m).filter((m) => !R.basic.includes(m) && m !== R.enModule).sort((a, b) => a.localeCompare(b, 'ko'));
+  $('dBody').innerHTML = (s.dup ? '<div class="warn">⚠ 같은 반에 이름이 같은 학생이 있어 두 학생의 기록이 합쳐져 보입니다.</div>' : '')
+    + `<div>이번 달 연습 <b>${mins(s.msec)}</b> · 모두 <b>${mins(s.sec)}</b> · 마지막 연습일 <b>${esc(s.last) || '없음'}</b></div>
+    <h3>한글 기초 8단계 — ${s.p}/8 통과</h3>${rows(s, R.basic, goal)}<h3>영어 4학년 전체 낱말</h3>${rows(s, [R.enModule], goal)}`
+    + (rest.length ? `<h3>그 밖에 연습한 단계 (신호에는 넣지 않음)</h3>${rows(s, rest, goal)}` : '');
+  $('dlg').showModal();
+}
+
+['gradeSel', 'only', 'lampSel', 'hideName'].forEach((id) => { $(id).onchange = draw; });
+$('refresh').onclick = () => load(true);
+$('board').onclick = (e) => { const p = e.target.closest('.pl'); if (p) open_(data.students[p.dataset.i]); };
+$('dClose').onclick = () => $('dlg').close();
+$('dlg').onclick = (e) => { if (e.target === $('dlg')) $('dlg').close(); };
+setInterval(() => { if (auth?.currentUser && data && !document.hidden) load(false); }, 600000);
+boot().catch(() => msg('<b>로그인 기능을 불러오지 못했습니다.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.'));
+</script>
+</body>
+</html>
