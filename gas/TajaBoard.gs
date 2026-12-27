@@ -5,7 +5,7 @@
  * 신호 두 개
  *   한글: 기초 8단계를 모두 학년 기준 타수 이상 + 정확도 90% 이상으로 한 번이라도 통과하면 그린
  *         일부만 통과하면 앰버, 연습했지만 통과한 단계가 없으면 레드, 기록이 없으면 기록없음
- *   영어: 「4학년_영어전체낱말」을 100타 이상 + 정확도 90% 이상으로 통과하면 그린, 도전만 했으면 앰버
+ *   영어: 「4학년_영어전체낱말」을 학년 기준 타수 이상 + 정확도 90% 이상으로 통과하면 그린, 도전만 했으면 앰버
  *         1·2학년은 기록이 없으면 해당없음
  *
  * 볼 수 있는 사람: 이 스프레드시트의 '교사학급' 탭에 등록된 @cpe.es.kr 선생님
@@ -15,9 +15,9 @@
  */
 
 // ===== 기준을 바꾸려면 여기만 고칩니다 =====
-var TB_KO_GOAL = { 1: 50, 2: 50, 3: 80, 4: 100, 5: 150, 6: 150 };   // 학년별 한글 기준 타수
+var TB_KO_GOAL = { 1: 50, 2: 50, 3: 80, 4: 150, 5: 200, 6: 200 };   // 학년별 한글 기준 타수
 var TB_EN_MODULE = '4학년_영어전체낱말';                                // 영어 신호에 쓰는 단계
-var TB_EN_GOAL = 100;                                                 // 영어 기준 타수
+var TB_EN_GOAL = { 3: 80, 4: 100, 5: 150, 6: 150 };                   // 학년별 영어 기준 타수
 var TB_ACC = 90;                                                      // 정확도 기준(%)
 var TB_EN_FROM = 3;                                                   // 영어 신호를 켜는 학년(이상)
 // ==========================================
@@ -26,7 +26,7 @@ var TB_BASIC = ['1단계_기본자리', '2단계_왼손윗자리', '3단계_왼�
 var TB_TEACHERS = '교사학급';
 var TB_DOMAIN = '@cpe.es.kr';
 var TB_FIREBASE_KEY = 'AIzaSyDzOBpJcqWcyQ-7qi4zTj_nxn7Gvrv6WOM';   // 로그인 확인용(비밀번호가 아님)
-var TB_CACHE = 'TB1_';
+var TB_CACHE = 'TB2_';
 
 /** Code.gs의 doPost가 부르는 창구 */
 function tajaBoardApi_(req) {
@@ -45,7 +45,7 @@ function tbGet_(req) {
   if (!board) { board = tbBuild_(); tbCachePut_(board); }
   return {
     all: scope.all, at: board.at, unknown: scope.all ? board.unknown : 0,
-    rules: { ko: TB_KO_GOAL, en: TB_EN_GOAL, enModule: TB_EN_MODULE, acc: TB_ACC, basic: TB_BASIC },
+    rules: { ko: TB_KO_GOAL, en: 100, enBy: TB_EN_GOAL, enModule: TB_EN_MODULE, acc: TB_ACC, basic: TB_BASIC },
     students: board.students.filter(function (s) { return scope.all || scope.grades[s.g] || scope.classes[s.g + '|' + tbClass_(s.c)]; })
   };
 }
@@ -148,7 +148,7 @@ function tbBuild_() {
     s.sec += sec;
     if (ms >= monthStart) s.msec += sec;
     if (ms > s.last) s.last = ms;
-    var goal = /영어/.test(mod) ? TB_EN_GOAL : (TB_KO_GOAL[s.g] || 150);
+    var goal = /영어/.test(mod) ? (TB_EN_GOAL[s.g] || 100) : (TB_KO_GOAL[s.g] || 150);
     // [도전 횟수, 통과 횟수, 가장 잘한 기록의 타수, 그때 정확도]
     var o = s.m[mod] || (s.m[mod] = [0, 0, 0, 0]);
     var ok = wpm >= goal && acc >= TB_ACC;
